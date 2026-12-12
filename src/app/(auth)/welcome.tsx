@@ -4,7 +4,8 @@ import { StyleSheet, View } from 'react-native';
 
 import { useTheme } from '@/theme/useTheme';
 import { Button } from '@/ui/Button';
-import { Float, Mascot, mascotKinds, type Mood } from '@/ui/mascot';
+import { mascotKinds, type Mood } from '@/ui/mascot';
+import { Mascot3D } from '@/ui/mascot3d/Mascot3D';
 import { Screen } from '@/ui/Screen';
 import { Body, Title } from '@/ui/text';
 
@@ -26,9 +27,7 @@ export default function Welcome() {
         <View
           style={[styles.circle, { backgroundColor: colors.surface, borderRadius: radius.pill }]}
         >
-          <Float>
-            <Mascot kind={mascotKinds[index]} mood={moods[index]} size={150} />
-          </Float>
+          <Mascot3D kind={mascotKinds[index]} mood={moods[index]} size={150} />
         </View>
         <View style={styles.dots}>
           {mascotKinds.map((kind, i) => (
