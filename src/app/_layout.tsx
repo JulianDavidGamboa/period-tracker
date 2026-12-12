@@ -13,7 +13,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useSyncExternalStore } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { useSaveRole, useSession } from '@/data';
+import { useKeyRevalidation, useKeyStatus, useSaveRole, useSession } from '@/data';
 import { queryClient } from '@/lib/queryClient';
 import { useSettings } from '@/store/settings';
 import { useTheme } from '@/theme/useTheme';
@@ -49,6 +49,11 @@ function Navigator({ fontsReady }: { fontsReady: boolean }) {
 
   const signedIn = session.status === 'signedIn';
   const role = session.status === 'signedIn' ? session.role : null;
+  const { status: keys } = useKeyStatus(
+    session.status === 'signedIn' && session.role ? session.userId : null,
+  );
+  const unlocked = keys === 'ready';
+  useKeyRevalidation();
   // Evita que se vea la paleta por defecto antes de cargar la elegida.
   const settingsReady = useSyncExternalStore(
     (notify) => useSettings.persist.onFinishHydration(notify),
@@ -79,10 +84,22 @@ function Navigator({ fontsReady }: { fontsReady: boolean }) {
       <Stack.Protected guard={signedIn && !role}>
         <Stack.Screen name="choose-role" />
       </Stack.Protected>
-      <Stack.Protected guard={role === 'ella'}>
+      <Stack.Protected guard={role !== null && keys === 'missing'}>
+        <Stack.Screen name="key-setup" />
+      </Stack.Protected>
+      <Stack.Protected guard={role !== null && keys === 'locked'}>
+        <Stack.Screen name="recover" />
+      </Stack.Protected>
+      <Stack.Protected guard={role !== null && keys === 'error'}>
+        <Stack.Screen name="key-error" />
+      </Stack.Protected>
+      <Stack.Protected guard={role !== null && unlocked}>
+        <Stack.Screen name="new-phrase" />
+      </Stack.Protected>
+      <Stack.Protected guard={role === 'ella' && unlocked}>
         <Stack.Screen name="(ella)" />
       </Stack.Protected>
-      <Stack.Protected guard={role === 'pareja'}>
+      <Stack.Protected guard={role === 'pareja' && unlocked}>
         <Stack.Screen name="(pareja)" />
       </Stack.Protected>
     </Stack>

@@ -6,3 +6,4 @@ ios
 pnpm-lock.yaml
 docs/prototype/*.html
 docs/prototype/*.json
+.atl

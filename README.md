@@ -45,6 +45,17 @@ pnpm start               # abre Metro; escanea el QR con Expo Go o pulsa "a" par
 
 Sin `.env` la app arranca igual, pero los botones de acceso quedan deshabilitados.
 
+### Base de datos
+
+Aplica en orden los archivos de `supabase/migrations/` desde el **SQL Editor** de tu proyecto.
+Sin ellos, la app muestra "No pudimos revisar tus llaves" después de iniciar sesión.
+
+Para probar las migraciones y las reglas RLS en un Postgres desechable (necesita Docker):
+
+```bash
+supabase/tests/run.sh
+```
+
 ### Acceso (Supabase Auth)
 
 En el panel de Supabase, dentro de Authentication:
@@ -74,10 +85,10 @@ compatibles con el SDK.
 
 ## Variables de entorno
 
-| Variable                               | Dónde se obtiene                  |
-| -------------------------------------- | --------------------------------- |
-| `EXPO_PUBLIC_SUPABASE_URL`             | Supabase > Project Settings > API |
-| `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase > Project Settings > API |
+| Variable                               | Dónde se obtiene         |
+| -------------------------------------- | ------------------------ |
+| `EXPO_PUBLIC_SUPABASE_URL`             | Supabase > botón Connect |
+| `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase > botón Connect |
 
 Todo lo que empieza con `EXPO_PUBLIC_` queda dentro de la app, así que aquí solo van claves
 públicas. La `service_role` key nunca va en el cliente. El archivo `.env` está en `.gitignore`.

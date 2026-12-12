@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import { useSettings } from '@/store/settings';
 import { Button } from '@/ui/Button';
 import { EmailAccessForm } from '@/ui/EmailAccessForm';
-import { Float, Mascot } from '@/ui/mascot';
+import { Mascot3D } from '@/ui/mascot3d/Mascot3D';
 import { Screen } from '@/ui/Screen';
 import { Body, Title } from '@/ui/text';
 
@@ -20,9 +20,7 @@ export default function Login() {
   return (
     <Screen back>
       <View style={{ alignItems: 'center' }}>
-        <Float>
-          <Mascot kind={mascot} accessory="corazones" size={110} />
-        </Float>
+        <Mascot3D kind={mascot} accessory="corazones" size={110} />
         <Title>¡Qué bueno verte!</Title>
         <Body>Inicia sesión para seguir tu ciclo</Body>
       </View>

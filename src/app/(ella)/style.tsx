@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -25,7 +26,7 @@ export default function Style() {
   }, [toast]);
 
   return (
-    <Screen>
+    <Screen tabs>
       <Title>Elige tu color</Title>
       <Body>Toda la app cambia contigo.</Body>
       <View style={[styles.grid, { gap: spacing.md }]}>
@@ -89,6 +90,11 @@ export default function Style() {
         })}
       </View>
 
+      <Button
+        label="Generar una frase nueva"
+        variant="outline"
+        onPress={() => router.push('/new-phrase')}
+      />
       <Button label="Cerrar sesión" variant="link" onPress={() => signOut.mutate()} />
       <ErrorText error={signOut.error} />
     </Screen>

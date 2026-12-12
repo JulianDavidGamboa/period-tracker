@@ -2,7 +2,7 @@ import { View } from 'react-native';
 
 import { useSettings } from '@/store/settings';
 
-import { Float, Mascot } from './mascot';
+import { Mascot3D } from '@/ui/mascot3d/Mascot3D';
 import { Screen } from './Screen';
 import { Body, Title } from './text';
 
@@ -11,12 +11,10 @@ export function ComingSoon({ title }: { title: string }) {
   const mascot = useSettings((s) => s.mascot);
 
   return (
-    <Screen>
+    <Screen tabs>
       <Title>{title}</Title>
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16 }}>
-        <Float>
-          <Mascot kind={mascot} mood="tranquila" size={150} />
-        </Float>
+        <Mascot3D kind={mascot} mood="tranquila" size={150} />
         <Body>Muy pronto.</Body>
       </View>
     </Screen>

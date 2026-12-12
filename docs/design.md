@@ -72,11 +72,16 @@ props `kind`, `mood`, `acc`, `primary`, `deep`, `ink`, `size`).
 - **Accesorios:** bolsa, flor, brillos, manta, corazones (la pareja ve corazones cuando ella
   aceptó 2 o más cuidados).
 
-En la app se implementan con `react-native-svg`; los paths exactos están en el prototipo.
+Las mascotas grandes (bienvenida, login y pestañas) son 3D con three.js
+(`src/ui/mascot3d`): sombreado plano pastel, respiran, flotan y parpadean; un toque las hace saltar
+y arrastrando giran. Solo la pantalla visible dibuja en 3D. Las miniaturas (selector de mascota y de
+rol) siguen en `react-native-svg`. Cara y accesorios salen de los mismos trazos en las dos
+versiones (`src/ui/mascot/data.ts`).
 
 ## Navegación
 
-Barra inferior con 5 pestañas (la activa con fondo `soft` y texto `deep`):
+Barra inferior flotante (píldora separada de los bordes, con sombra suave y sin desenfoque) con 5
+pestañas (la activa con fondo `soft` y texto `deep`):
 **Inicio · Calendario · Registro (+) · Pareja (♥) · Estilo**. La pestaña Pareja muestra un
 globito con el número de cuidados por calificar.
 

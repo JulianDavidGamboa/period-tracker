@@ -6,20 +6,32 @@ import Svg, { Path } from 'react-native-svg';
 
 import { useTheme } from '@/theme/useTheme';
 
+import { useFloatingBar } from './floatingBar';
+
 type Props = {
   children: ReactNode;
   back?: boolean;
+  /** true en las pantallas con la barra de pestañas flotante. */
+  tabs?: boolean;
 };
 
-export function Screen({ children, back }: Props) {
+export function Screen({ children, back, tabs }: Props) {
+  const bar = useFloatingBar();
   const { colors, spacing, radius } = useTheme();
 
   return (
-    <SafeAreaView style={[styles.flex, { backgroundColor: colors.bg }]}>
+    <SafeAreaView
+      edges={tabs ? ['top', 'left', 'right'] : undefined}
+      style={[styles.flex, { backgroundColor: colors.bg }]}
+    >
       <KeyboardAvoidingView style={styles.flex} behavior="padding">
         <ScrollView
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={[styles.content, { padding: spacing.xl, gap: spacing.lg }]}
+          contentContainerStyle={[
+            styles.content,
+            { padding: spacing.xl, gap: spacing.lg },
+            tabs && { paddingBottom: bar.space + spacing.lg },
+          ]}
         >
           {back && (
             <Pressable

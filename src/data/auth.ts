@@ -1,4 +1,4 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useState } from 'react';
@@ -9,7 +9,9 @@ import { getSupabase } from './supabase';
 export type Role = 'ella' | 'pareja';
 
 export type Session =
-  { status: 'loading' } | { status: 'signedOut' } | { status: 'signedIn'; role: Role | null };
+  | { status: 'loading' }
+  | { status: 'signedOut' }
+  | { status: 'signedIn'; userId: string; role: Role | null };
 
 const errorMessages: Record<string, string> = {
   otp_expired: 'El código no es correcto o ya venció. Pide uno nuevo.',
@@ -61,7 +63,11 @@ export function useSession(): Session {
     const { data } = getSupabase().auth.onAuthStateChange((_event, current) => {
       setSession(
         current
-          ? { status: 'signedIn', role: toRole(current.user.user_metadata.role) }
+          ? {
+              status: 'signedIn',
+              userId: current.user.id,
+              role: toRole(current.user.user_metadata.role),
+            }
           : { status: 'signedOut' },
       );
     });
@@ -126,7 +132,10 @@ export function useSaveRole() {
 }
 
 export function useSignOut() {
+  const queryClient = useQueryClient();
   return useMutation({
+    // La siguiente sesión vuelve a revisar las llaves desde cero.
+    onSuccess: () => queryClient.removeQueries({ queryKey: ['keys'] }),
     mutationFn: async () => {
       const { error } = await getSupabase().auth.signOut({ scope: 'local' });
       if (error) throw inSpanish(error);
