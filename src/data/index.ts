@@ -1,0 +1,7 @@
+/**
+ * Capa de datos: el único punto de acceso al backend.
+ * Aquí irán los repositorios (ciclos, registros, vínculo con la pareja, cuidados)
+ * y el cifrado E2E antes de enviar cualquier dato personal.
+ */
+export { isSupabaseConfigured } from './env';
+export { getSupabase } from './supabase';
