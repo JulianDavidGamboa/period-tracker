@@ -58,7 +58,7 @@ async function fetchPublicKey(userId: string): Promise<string | null> {
   return data?.public_key ?? null;
 }
 
-async function resolveState(userId: string): Promise<KeyState> {
+async function resolveState(userId: string, firstCheck: boolean): Promise<KeyState> {
   const local = await localPublicKey(userId);
   try {
     return keyState({
@@ -67,16 +67,22 @@ async function resolveState(userId: string): Promise<KeyState> {
       hasBackup: (await fetchBackup(userId)) !== null,
     });
   } catch (error) {
-    const offline = offlineKeyState(local);
+    // En una revisión posterior se conserva lo ya sabido: si las llaves estaban
+    // bloqueadas, quedarse sin red no las desbloquea.
+    const offline = firstCheck ? offlineKeyState(local) : null;
     if (offline) return offline;
     throw error;
   }
 }
 
 export function useKeyStatus(userId: string | null) {
+  const queryClient = useQueryClient();
   const query = useQuery({
     queryKey: queryKey(userId ?? ''),
-    queryFn: () => resolveState(userId as string),
+    queryFn: () => {
+      const id = userId as string;
+      return resolveState(id, queryClient.getQueryData(queryKey(id)) === undefined);
+    },
     enabled: userId !== null,
     staleTime: Infinity,
     // Sin esto, montar la pantalla de error vuelve a consultar y entra en bucle.
@@ -127,7 +133,9 @@ export function useSaveKeys() {
         // "Frase nueva" conserva la llave; "empezar de cero" reemplaza la que haya ahora.
         p_expected_public_key: replace
           ? startingOver
-            ? await fetchPublicKey(userId)
+            ? await fetchPublicKey(userId).catch(() => {
+                throw new Error(OFFLINE);
+              })
             : deriveKeys(masterKey).publicKey
           : null,
       });
