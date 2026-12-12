@@ -34,8 +34,8 @@ src/
   store/      Zustand: preferencias de UI (paleta, mascota). Nunca datos de salud.
   theme/      Paletas, tokens y useTheme().
   lib/        Utilidades compartidas.
-  domain/     (por crear) Lógica pura: predicción de fases, recomendaciones, promedio de cuidados.
-  crypto/     (por crear) Llaves, cifrado, frase de recuperación.
+  domain/     Lógica pura (estado de llaves; por venir: fases, recomendaciones, cuidados).
+  crypto/     Llaves, cifrado, frase de recuperación.
   content/    (por crear) Recomendaciones por fase en JSON.
   ui/         (por crear) Componentes compartidos y mascotas (react-native-svg).
 ```

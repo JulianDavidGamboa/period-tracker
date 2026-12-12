@@ -109,6 +109,15 @@ desarrollador.
 | Par de llaves X25519                         | Acordar con la pareja una llave compartida               | La pública en `profiles`; la privada se deriva              |
 | Frase de recuperación (12 palabras, español) | Envolver la llave maestra con Argon2id para el respaldo  | Papel o gestor de contraseñas de ella; nunca en el servidor |
 
+Detalles de la versión 1 (no cambiar sin migrar los datos guardados):
+
+- Cada bloque cifrado es `v1.` + base64url(nonce de 24 bytes y texto cifrado), autenticado con un
+  contexto que dice para qué y para quién es.
+- Las llaves derivadas usan las etiquetas HKDF `luna/v1/data`, `luna/v1/index` y `luna/v1/x25519`.
+- Argon2id usa 4 MiB y 1 pasada: la frase ya tiene 128 bits de azar y el cálculo corre en
+  JavaScript. Los parámetros se guardan junto a cada respaldo.
+- La frase se acepta sin tildes ni mayúsculas.
+
 La frase la genera la app con la lista BIP39 en español (@scure/bip39) y se le pide escribirla
 al crear la cuenta, confirmando dos palabras al azar.
 
