@@ -2,6 +2,7 @@ import { Tabs } from 'expo-router';
 import Svg, { Path } from 'react-native-svg';
 
 import { useTheme } from '@/theme/useTheme';
+import { floatingBar, useFloatingBar } from '@/ui/floatingBar';
 
 const tabs = [
   { name: 'home', title: 'Inicio', icon: 'M4 11 L12 4 L20 11 V20 H4 Z' },
@@ -20,7 +21,8 @@ const tabs = [
 ];
 
 export default function EllaTabs() {
-  const { colors, fonts } = useTheme();
+  const { colors, fonts, radius } = useTheme();
+  const bar = useFloatingBar();
 
   return (
     <Tabs
@@ -29,8 +31,23 @@ export default function EllaTabs() {
         tabBarActiveTintColor: colors.deep,
         tabBarInactiveTintColor: colors.text,
         tabBarActiveBackgroundColor: colors.soft,
-        tabBarLabelStyle: { fontFamily: fonts.bodyBold },
-        tabBarStyle: { backgroundColor: colors.surface },
+        tabBarLabelStyle: { fontFamily: fonts.bodyBold, fontSize: 11 },
+        tabBarHideOnKeyboard: true,
+        tabBarItemStyle: { borderRadius: radius.pill, overflow: 'hidden' },
+        // La barra flota sobre el contenido; Screen deja el espacio debajo.
+        tabBarStyle: {
+          position: 'absolute',
+          marginHorizontal: floatingBar.side,
+          bottom: bar.bottom,
+          height: floatingBar.height,
+          paddingTop: 6,
+          paddingBottom: 6,
+          paddingHorizontal: 6,
+          borderRadius: radius.pill,
+          borderTopWidth: 0,
+          backgroundColor: colors.surface,
+          boxShadow: `0 8px 24px ${colors.shadow}`,
+        },
         sceneStyle: { backgroundColor: colors.bg },
       }}
     >

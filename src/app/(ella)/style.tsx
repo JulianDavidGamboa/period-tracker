@@ -26,7 +26,7 @@ export default function Style() {
   }, [toast]);
 
   return (
-    <Screen>
+    <Screen tabs>
       <Title>Elige tu color</Title>
       <Body>Toda la app cambia contigo.</Body>
       <View style={[styles.grid, { gap: spacing.md }]}>

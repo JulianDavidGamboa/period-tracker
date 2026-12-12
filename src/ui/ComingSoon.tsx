@@ -11,7 +11,7 @@ export function ComingSoon({ title }: { title: string }) {
   const mascot = useSettings((s) => s.mascot);
 
   return (
-    <Screen>
+    <Screen tabs>
       <Title>{title}</Title>
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16 }}>
         <Float>

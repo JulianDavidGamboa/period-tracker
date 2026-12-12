@@ -76,7 +76,8 @@ En la app se implementan con `react-native-svg`; los paths exactos están en el 
 
 ## Navegación
 
-Barra inferior con 5 pestañas (la activa con fondo `soft` y texto `deep`):
+Barra inferior flotante (píldora separada de los bordes, con sombra suave y sin desenfoque) con 5
+pestañas (la activa con fondo `soft` y texto `deep`):
 **Inicio · Calendario · Registro (+) · Pareja (♥) · Estilo**. La pestaña Pareja muestra un
 globito con el número de cuidados por calificar.
 
