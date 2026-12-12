@@ -9,7 +9,9 @@ import { getSupabase } from './supabase';
 export type Role = 'ella' | 'pareja';
 
 export type Session =
-  { status: 'loading' } | { status: 'signedOut' } | { status: 'signedIn'; role: Role | null };
+  | { status: 'loading' }
+  | { status: 'signedOut' }
+  | { status: 'signedIn'; userId: string; role: Role | null };
 
 const errorMessages: Record<string, string> = {
   otp_expired: 'El código no es correcto o ya venció. Pide uno nuevo.',
@@ -61,7 +63,11 @@ export function useSession(): Session {
     const { data } = getSupabase().auth.onAuthStateChange((_event, current) => {
       setSession(
         current
-          ? { status: 'signedIn', role: toRole(current.user.user_metadata.role) }
+          ? {
+              status: 'signedIn',
+              userId: current.user.id,
+              role: toRole(current.user.user_metadata.role),
+            }
           : { status: 'signedOut' },
       );
     });
