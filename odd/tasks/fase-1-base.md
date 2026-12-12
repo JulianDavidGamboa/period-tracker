@@ -30,3 +30,4 @@ Supuestos (no pedidos por el usuario):
 - L2. T1-T3 escritas; `pnpm typecheck`, `pnpm lint` y export de Android pasan. Sin prueba en dispositivo.
 - L3. Verificación independiente: corregidos canje del deep link, errores en español, rol pendiente y términos, hidratación, export de `getSupabase` y `signOut` local.
 - L4. Pendiente: sin internet y con token vencido se muestra Bienvenida; Google guarda nombre, correo y foto en claro en Auth (decisión del usuario); parpadeo y pulso de la mascota; review nativa.
+- L5. Review nativa de `adb6abf` (riesgo, resiliencia, fiabilidad): aprobada. Avisos no bloqueantes para después: mensaje "revisa tu internet" para cualquier error no listado; el canje fallido de Google queda en caché; sin pruebas; sesión sin internet.
