@@ -64,8 +64,8 @@ src/
 
 - Colores, fuentes, espacios y radios salen de `src/theme` (`useTheme()`); no escribas hex
   sueltos en las pantallas.
-- Dependencias nuevas con `npx expo install <paquete>`.
-- Antes de un PR: `npm run check` (tipos + lint + formato).
+- Dependencias nuevas con `pnpm expo install <paquete>`.
+- Antes de un PR: `pnpm check` (tipos + lint + formato).
 - Commits y PRs en español, sin atribución a herramientas de IA (sin trailers
   `Co-Authored-By` ni pies de "Generated with").
 
