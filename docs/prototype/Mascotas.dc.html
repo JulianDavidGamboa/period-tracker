@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mascotas y estados de ánimo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700&amp;family=Nunito:wght@600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#666}a:hover{color:#333}
+.blink{animation:blink 4s infinite;transform-box:fill-box;transform-origin:center}
+.pulse{animation:pulse 1.4s ease-in-out infinite}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes pulse{0%,100%{opacity:.3}50%{opacity:1}}
+</style>
+</helmet>
+<div style="width: 1200px; height: 960px; box-sizing: border-box; padding: 48px; background: #FFF8FB; color: #4A2A3A; font-family: 'Nunito', system-ui, sans-serif; display: flex; flex-direction: column; gap: 20px">
+  <div>
+    <p style="margin: 0; font-size: 13px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #B23A68">Mascotas</p>
+    <h1 style="margin: 6px 0 0; font-family: 'Quicksand', sans-serif; font-size: 36px; font-weight: 700">Siete amiguitos, nueve estados de ánimo</h1>
+  </div>
+  <div style="display: grid; grid-template-columns: 110px repeat(9, minmax(0, 1fr)); gap: 4px; align-items: center">
+    <span></span>
+    <sc-for list="{{moods}}" as="m" hint-placeholder-count="9">
+      <span style="text-align: center; font-size: 13px; font-weight: 800; color: #B23A68">{{m.label}}</span>
+    </sc-for>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <sc-for list="{{rows}}" as="r" hint-placeholder-count="7">
+      <div style="display: grid; grid-template-columns: 110px repeat(9, minmax(0, 1fr)); gap: 4px; align-items: center; background: #FFFFFF; border-radius: 22px; padding: 6px 0">
+        <span style="padding-left: 16px; font-family: 'Quicksand', sans-serif; font-size: 17px; font-weight: 700">{{r.label}}</span>
+        <sc-for list="{{r.cells}}" as="c" hint-placeholder-count="9">
+          <div style="display: flex; justify-content: center">
+            <dc-import name="Mascota" kind="{{c.kind}}" mood="{{c.mood}}" primary="#F59BBE" deep="#B23A68" ink="#4A2A3A" size="80" hint-size="80px,80px"></dc-import>
+          </div>
+        </sc-for>
+      </div>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":960}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const moods = [['feliz', 'Feliz'], ['tranquila', 'Tranquila'], ['dormida', 'Con sueño'], ['brillo', 'Radiante'], ['sensible', 'Sensible'], ['irritable', 'Irritable'], ['estresada', 'Estresada'], ['triste', 'Triste'], ['amada', 'Muy querida']];
+    const kinds = [['luna', 'Lunita'], ['gata', 'Gatita'], ['perro', 'Perrito'], ['pollita', 'Pollita'], ['pez', 'Pececito'], ['nube', 'Nubecita'], ['fresa', 'Fresita']];
+    return {
+      moods: moods.map(([k, label]) => ({ k, label })),
+      rows: kinds.map(([kind, label]) => ({ label, cells: moods.map(([mood]) => ({ kind, mood })) }))
+    };
+  }
+}
+</script>
+</body>
+</html>
