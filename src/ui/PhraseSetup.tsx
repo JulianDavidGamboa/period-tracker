@@ -92,7 +92,12 @@ export function PhraseSetup(props: Props) {
         }
       />
       {save.isPending && <Body>Puede tardar unos segundos.</Body>}
-      <Button label="Ver la frase otra vez" variant="link" onPress={() => setConfirming(false)} />
+      <Button
+        label="Ver la frase otra vez"
+        variant="link"
+        disabled={save.isPending}
+        onPress={() => setConfirming(false)}
+      />
       <ErrorText error={save.error} />
     </>
   );

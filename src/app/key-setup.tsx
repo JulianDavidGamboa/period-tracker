@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { generateMasterKey } from '@/crypto';
-import { useSession, useSignOut } from '@/data';
+import { useIsSavingKeys, useSession, useSignOut } from '@/data';
 import { Button } from '@/ui/Button';
 import { PhraseSetup } from '@/ui/PhraseSetup';
 import { Screen } from '@/ui/Screen';
@@ -9,6 +9,7 @@ import { Screen } from '@/ui/Screen';
 export default function KeySetup() {
   const session = useSession();
   const signOut = useSignOut();
+  const saving = useIsSavingKeys();
   const [masterKey] = useState(generateMasterKey);
 
   if (session.status !== 'signedIn' || !session.role) return null;
@@ -21,7 +22,12 @@ export default function KeySetup() {
         masterKey={masterKey}
         replace={false}
       />
-      <Button label="Cerrar sesión" variant="link" onPress={() => signOut.mutate()} />
+      <Button
+        label="Cerrar sesión"
+        variant="link"
+        disabled={saving}
+        onPress={() => signOut.mutate()}
+      />
     </Screen>
   );
 }

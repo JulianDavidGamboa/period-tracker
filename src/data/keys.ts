@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as SecureStore from 'expo-secure-store';
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
@@ -6,6 +6,7 @@ import { AppState } from 'react-native';
 import { CryptoError, deriveKeys, unwrapMasterKey, wrapMasterKey, type KeyBackup } from '@/crypto';
 import { fromBase64Url, toBase64Url } from '@/crypto/encoding';
 import { keyState, offlineKeyState, type KeyState } from '@/domain/keyState';
+import { saveOutcome, type ServerBackup } from '@/domain/saveOutcome';
 
 import type { Role } from './auth';
 import { getSupabase } from './supabase';
@@ -106,6 +107,22 @@ export function useKeyRevalidation() {
   }, [queryClient]);
 }
 
+const saveKeysKey = ['save-keys'];
+
+/** true mientras se guarda un respaldo: no hay que dejar cancelar ni salir. */
+export function useIsSavingKeys(): boolean {
+  return useIsMutating({ mutationKey: saveKeysKey }) > 0;
+}
+
+async function readServerBackup(userId: string): Promise<ServerBackup> {
+  try {
+    const backup = await fetchBackup(userId);
+    return { read: true, wrappedKey: backup?.wrappedKey ?? null };
+  } catch {
+    return { read: false };
+  }
+}
+
 type SaveInput = {
   userId: string;
   role: Role;
@@ -121,6 +138,7 @@ type SaveInput = {
 export function useSaveKeys() {
   const queryClient = useQueryClient();
   return useMutation({
+    mutationKey: saveKeysKey,
     mutationFn: async (input: SaveInput) => {
       const { userId, role, masterKey, phrase, replace, startingOver = false } = input;
       const backup = await wrapMasterKey(masterKey, phrase, userId);
@@ -148,7 +166,17 @@ export function useSaveKeys() {
         await queryClient.invalidateQueries({ queryKey: queryKey(userId) });
         throw new Error('Tu cuenta ya tiene una frase de recuperación.');
       }
-      if (error) throw new Error('No pudimos guardar tu respaldo. Inténtalo de nuevo.');
+      if (error) {
+        const outcome = saveOutcome(backup.wrappedKey, await readServerBackup(userId));
+        if (outcome === 'not-saved') {
+          throw new Error('No pudimos guardar tu respaldo. Inténtalo de nuevo.');
+        }
+        if (outcome === 'unknown') {
+          throw new Error(
+            'No sabemos si se guardó. No borres esta frase ni la anterior, y toca Confirmar de nuevo cuando tengas internet.',
+          );
+        }
+      }
       await storeMasterKey(userId, masterKey);
     },
     onSuccess: (_data, { userId }) => queryClient.setQueryData(queryKey(userId), 'ready'),

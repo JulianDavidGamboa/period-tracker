@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { generateMasterKey } from '@/crypto';
-import { useRecoverKeys, useSession, useSignOut } from '@/data';
+import { useIsSavingKeys, useRecoverKeys, useSession, useSignOut } from '@/data';
 import { Button } from '@/ui/Button';
 import { PhraseSetup } from '@/ui/PhraseSetup';
 import { Screen } from '@/ui/Screen';
@@ -12,6 +12,7 @@ export default function Recover() {
   const session = useSession();
   const signOut = useSignOut();
   const recover = useRecoverKeys();
+  const saving = useIsSavingKeys();
   const [phrase, setPhrase] = useState('');
   const [step, setStep] = useState<'phrase' | 'warning' | 'startOver'>('phrase');
   const [newMasterKey] = useState(generateMasterKey);
@@ -23,7 +24,12 @@ export default function Recover() {
     return (
       <Screen>
         <PhraseSetup userId={userId} role={role} masterKey={newMasterKey} replace startingOver />
-        <Button label="Cancelar" variant="link" onPress={() => setStep('phrase')} />
+        <Button
+          label="Cancelar"
+          variant="link"
+          disabled={saving}
+          onPress={() => setStep('phrase')}
+        />
       </Screen>
     );
   }
