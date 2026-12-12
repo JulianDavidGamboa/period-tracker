@@ -139,6 +139,9 @@ describe('frase de recuperación', () => {
 });
 
 describe('respaldo de la llave maestra', () => {
+  // Argon2id es lento a propósito y bajo Jest tarda varios segundos.
+  jest.setTimeout(30_000);
+
   let backup: KeyBackup;
 
   beforeAll(async () => {
