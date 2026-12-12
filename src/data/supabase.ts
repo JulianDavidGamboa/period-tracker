@@ -5,6 +5,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { AppState, Platform } from 'react-native';
 
 import { env, isSupabaseConfigured } from './env';
+import './webcrypto';
 
 /**
  * Cliente único de Supabase. Solo se importa dentro de src/data:
@@ -30,6 +31,7 @@ export function getSupabase(): SupabaseClient {
         autoRefreshToken: true,
         persistSession: true,
         detectSessionInUrl: false,
+        flowType: 'pkce',
       },
     });
 

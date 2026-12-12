@@ -48,7 +48,7 @@ Expo Go.
 
 Ya instalado en el setup inicial: Expo SDK 58, React Native 0.88, Expo Router, TanStack Query,
 Zustand + AsyncStorage, supabase-js, expo-secure-store y las fuentes. El resto se agrega con
-`npx expo install` cuando llegue su fase.
+`pnpm expo install` cuando llegue su fase.
 
 ### Estructura de carpetas
 

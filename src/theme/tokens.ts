@@ -2,11 +2,10 @@
  * Tokens de diseño que no dependen de la paleta elegida.
  */
 
-/** Texto principal (marrón ciruela del prototipo). */
-export const ink = {
-  text: '#4A2A3A',
+/** Colores fijos, iguales en todas las paletas. */
+export const neutrals = {
   surface: '#FFFFFF',
-  shadow: 'rgba(74, 42, 58, 0.08)',
+  heart: '#F0628F',
 } as const;
 
 /** Familias cargadas en el layout raíz con @expo-google-fonts. */

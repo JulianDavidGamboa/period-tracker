@@ -3,5 +3,5 @@
  * Aquí irán los repositorios (ciclos, registros, vínculo con la pareja, cuidados)
  * y el cifrado E2E antes de enviar cualquier dato personal.
  */
+export * from './auth';
 export { isSupabaseConfigured } from './env';
-export { getSupabase } from './supabase';

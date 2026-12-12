@@ -31,33 +31,45 @@ Regla: fuera de `src/data/` no se importa `@supabase/supabase-js` (ESLint lo blo
 
 ## Requisitos
 
-- Node.js 20 o superior y npm
+- Node.js 20 o superior y pnpm 12
 - Un teléfono Android con [Expo Go](https://expo.dev/go), o un emulador de Android Studio
 - Cuenta de Expo (gratis) para compilar con EAS
 
 ## Cómo correrlo
 
 ```bash
-npm install
+pnpm install
 cp .env.example .env    # completa la URL y la clave publicable de Supabase
-npm start               # abre Metro; escanea el QR con Expo Go o pulsa "a" para el emulador
+pnpm start               # abre Metro; escanea el QR con Expo Go o pulsa "a" para el emulador
 ```
 
-Sin `.env` la app arranca igual; la pantalla inicial muestra "Supabase: sin configurar".
+Sin `.env` la app arranca igual, pero los botones de acceso quedan deshabilitados.
+
+### Acceso (Supabase Auth)
+
+En el panel de Supabase, dentro de Authentication:
+
+1. **URL Configuration > Redirect URLs:** agrega `luna://auth/callback`.
+2. **Email Templates:** en "Magic Link" y "Confirm signup" incluye `{{ .Token }}` para que el
+   correo lleve el código y no solo un enlace.
+3. **Providers > Google:** actívalo con el ID y el secreto de un cliente OAuth web de Google
+   Cloud. El secreto se queda en Supabase, nunca en la app.
+
+El acceso con Google necesita un _development build_; en Expo Go el enlace de regreso es otro.
 
 ## Scripts
 
-| Comando             | Qué hace                                |
-| ------------------- | --------------------------------------- |
-| `npm start`         | Inicia el servidor de desarrollo        |
-| `npm run android`   | Inicia y abre en Android                |
-| `npm run typecheck` | Revisa tipos con TypeScript             |
-| `npm run lint`      | ESLint                                  |
-| `npm run lint:fix`  | ESLint con correcciones automáticas     |
-| `npm run format`    | Formatea con Prettier                   |
-| `npm run check`     | Tipos + lint + formato (antes de un PR) |
+| Comando          | Qué hace                                |
+| ---------------- | --------------------------------------- |
+| `pnpm start`     | Inicia el servidor de desarrollo        |
+| `pnpm android`   | Inicia y abre en Android                |
+| `pnpm typecheck` | Revisa tipos con TypeScript             |
+| `pnpm lint`      | ESLint                                  |
+| `pnpm lint:fix`  | ESLint con correcciones automáticas     |
+| `pnpm format`    | Formatea con Prettier                   |
+| `pnpm check`     | Tipos + lint + formato (antes de un PR) |
 
-Para agregar dependencias de Expo usa `npx expo install <paquete>`, que elige versiones
+Para agregar dependencias de Expo usa `pnpm expo install <paquete>`, que elige versiones
 compatibles con el SDK.
 
 ## Variables de entorno
@@ -73,9 +85,9 @@ públicas. La `service_role` key nunca va en el cliente. El archivo `.env` está
 ## Compilar con EAS (Android)
 
 ```bash
-npx eas-cli@latest login
-npx eas-cli@latest init                         # vincula el proyecto a tu cuenta de Expo
-npx eas-cli@latest build -p android --profile preview      # APK para instalar en el teléfono
+pnpm dlx eas-cli@latest login
+pnpm dlx eas-cli@latest init                         # vincula el proyecto a tu cuenta de Expo
+pnpm dlx eas-cli@latest build -p android --profile preview      # APK para instalar en el teléfono
 ```
 
 Perfiles en `eas.json`:
@@ -85,7 +97,7 @@ Perfiles en `eas.json`:
 - `production`: App Bundle (`.aab`) para Google Play.
 
 Las variables de Supabase para las compilaciones en la nube se cargan en EAS con
-`npx eas-cli@latest env:create` (entornos `development`, `preview` y `production`).
+`pnpm dlx eas-cli@latest env:create` (entornos `development`, `preview` y `production`).
 
 iOS queda para después; se puede compilar con EAS sin Mac cuando llegue el momento.
 
