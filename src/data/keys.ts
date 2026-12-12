@@ -17,6 +17,13 @@ const OFFLINE = 'No pudimos conectar. Revisa tu internet e inténtalo de nuevo.'
 const storeName = (userId: string) => `luna.master.${userId}`;
 const queryKey = (userId: string) => ['keys', userId];
 
+/** React Native no corta una conexión colgada, así que cada petición lleva límite. */
+function timeout(): AbortSignal {
+  const controller = new AbortController();
+  setTimeout(() => controller.abort(), 20_000);
+  return controller.signal;
+}
+
 /** La llave maestra de este teléfono, si ya la tiene. */
 export async function readMasterKey(userId: string): Promise<Uint8Array | null> {
   const stored = await SecureStore.getItemAsync(storeName(userId));
@@ -34,6 +41,7 @@ async function fetchBackup(userId: string): Promise<KeyBackup | null> {
     .from('user_keys')
     .select('wrapped_key, kdf')
     .eq('user_id', userId)
+    .abortSignal(timeout())
     .maybeSingle();
   if (error) throw error;
   return data ? { wrappedKey: data.wrapped_key, kdf: data.kdf } : null;
@@ -54,6 +62,7 @@ async function fetchPublicKey(userId: string): Promise<string | null> {
     .from('profiles')
     .select('public_key')
     .eq('id', userId)
+    .abortSignal(timeout())
     .maybeSingle();
   if (error) throw error;
   return data?.public_key ?? null;
@@ -123,6 +132,18 @@ async function readServerBackup(userId: string): Promise<ServerBackup> {
   }
 }
 
+/** true si el respaldo del servidor ya guarda esta misma llave con esta frase. */
+async function opensWith(userId: string, phrase: string, masterKey: Uint8Array): Promise<boolean> {
+  try {
+    const backup = await fetchBackup(userId);
+    if (!backup) return false;
+    const stored = await unwrapMasterKey(backup, phrase, userId);
+    return toBase64Url(stored) === toBase64Url(masterKey);
+  } catch {
+    return false;
+  }
+}
+
 type SaveInput = {
   userId: string;
   role: Role;
@@ -142,24 +163,31 @@ export function useSaveKeys() {
     mutationFn: async (input: SaveInput) => {
       const { userId, role, masterKey, phrase, replace, startingOver = false } = input;
       const backup = await wrapMasterKey(masterKey, phrase, userId);
-      const { error } = await getSupabase().rpc('save_key_material', {
-        p_wrapped_key: backup.wrappedKey,
-        p_kdf: backup.kdf,
-        p_public_key: deriveKeys(masterKey).publicKey,
-        p_role: role,
-        p_replace: replace,
-        // "Frase nueva" conserva la llave; "empezar de cero" reemplaza la que haya ahora.
-        p_expected_public_key: replace
-          ? startingOver
-            ? await fetchPublicKey(userId).catch(() => {
-                throw new Error(OFFLINE);
-              })
-            : deriveKeys(masterKey).publicKey
-          : null,
-      });
+      const { error } = await getSupabase()
+        .rpc('save_key_material', {
+          p_wrapped_key: backup.wrappedKey,
+          p_kdf: backup.kdf,
+          p_public_key: deriveKeys(masterKey).publicKey,
+          p_role: role,
+          p_replace: replace,
+          // "Frase nueva" conserva la llave; "empezar de cero" reemplaza la que haya ahora.
+          p_expected_public_key: replace
+            ? startingOver
+              ? await fetchPublicKey(userId).catch(() => {
+                  throw new Error(OFFLINE);
+                })
+              : deriveKeys(masterKey).publicKey
+            : null,
+        })
+        .abortSignal(timeout());
       if (error?.code === '40001') {
         await queryClient.invalidateQueries({ queryKey: queryKey(userId) });
         throw new Error('Tus llaves cambiaron en otro teléfono. Vuelve a abrir tu frase.');
+      }
+      // Un primer guardado que sí llegó se ve como repetido al reintentar.
+      if (error?.code === '23505' && (await opensWith(userId, phrase, masterKey))) {
+        await storeMasterKey(userId, masterKey);
+        return;
       }
       if (error?.code === '23505') {
         // Otro teléfono ya creó el respaldo: toca escribir esa frase.
