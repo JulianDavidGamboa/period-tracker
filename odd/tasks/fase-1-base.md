@@ -19,10 +19,10 @@ Supuestos (no pedidos por el usuario):
 
 ## Tasks
 
-- T0. Migración a pnpm, commit aparte. Inline. `cda1a15`
-- T1. Mascotas y paletas (S1). Inline. `d5076c1`
-- T2. Capa de datos de autenticación (S4, S5). Inline. `adb6abf`
-- T3. Pantallas de acceso y navegación (S3, S4, S6, S2). Inline. `2b0c900`
+- T0. Migración a pnpm, commit aparte. Inline. `6388e2e`
+- T1. Mascotas y paletas (S1). Inline. `ac23efd`
+- T2. Capa de datos de autenticación (S4, S5). Inline. `174dbbe`
+- T3. Pantallas de acceso y navegación (S3, S4, S6, S2). Inline. `6f65945`
 
 ## Log
 
@@ -30,4 +30,4 @@ Supuestos (no pedidos por el usuario):
 - L2. T1-T3 escritas; `pnpm typecheck`, `pnpm lint` y export de Android pasan. Sin prueba en dispositivo.
 - L3. Verificación independiente: corregidos canje del deep link, errores en español, rol pendiente y términos, hidratación, export de `getSupabase` y `signOut` local.
 - L4. Pendiente: sin internet y con token vencido se muestra Bienvenida; Google guarda nombre, correo y foto en claro en Auth (decisión del usuario); parpadeo y pulso de la mascota; review nativa.
-- L5. Review nativa de `adb6abf` (riesgo, resiliencia, fiabilidad): aprobada. Avisos no bloqueantes para después: mensaje "revisa tu internet" para cualquier error no listado; el canje fallido de Google queda en caché; sin pruebas; sesión sin internet.
+- L5. Review nativa de `174dbbe` (riesgo, resiliencia, fiabilidad): aprobada. Avisos no bloqueantes para después: mensaje "revisa tu internet" para cualquier error no listado; el canje fallido de Google queda en caché; sin pruebas; sesión sin internet.
