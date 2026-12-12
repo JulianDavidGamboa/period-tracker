@@ -22,7 +22,7 @@ export default function Recover() {
   if (step === 'startOver') {
     return (
       <Screen>
-        <PhraseSetup userId={userId} role={role} masterKey={newMasterKey} replace />
+        <PhraseSetup userId={userId} role={role} masterKey={newMasterKey} replace startingOver />
         <Button label="Cancelar" variant="link" onPress={() => setStep('phrase')} />
       </Screen>
     );

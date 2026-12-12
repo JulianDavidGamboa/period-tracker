@@ -39,20 +39,31 @@ create policy "user_keys: cambiar el propio" on public.user_keys
   using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
 
 -- Guarda respaldo y llave pública en una sola transacción. Con p_replace en false
--- falla si ya hay un respaldo, para no pisar el de otro teléfono.
+-- falla si ya hay un respaldo. Con p_replace en true solo reemplaza si la llave
+-- pública de la cuenta sigue siendo p_expected_public_key.
 create function public.save_key_material(
   p_wrapped_key text,
   p_kdf jsonb,
   p_public_key text,
   p_role text,
-  p_replace boolean
+  p_replace boolean,
+  p_expected_public_key text
 ) returns void
 language plpgsql
 security invoker
 set search_path = ''
 as $$
+declare
+  current_key text;
 begin
   if p_replace then
+    select public_key into current_key
+      from public.profiles where id = auth.uid() for update;
+    if current_key is distinct from p_expected_public_key then
+      raise exception 'las llaves cambiaron en otro teléfono'
+        using errcode = 'serialization_failure';
+    end if;
+
     insert into public.user_keys (user_id, wrapped_key, kdf)
     values (auth.uid(), p_wrapped_key, p_kdf)
     on conflict (user_id) do update
@@ -69,7 +80,7 @@ begin
 end;
 $$;
 
-revoke execute on function public.save_key_material(text, jsonb, text, text, boolean)
+revoke execute on function public.save_key_material(text, jsonb, text, text, boolean, text)
   from public, anon;
-grant execute on function public.save_key_material(text, jsonb, text, text, boolean)
+grant execute on function public.save_key_material(text, jsonb, text, text, boolean, text)
   to authenticated;

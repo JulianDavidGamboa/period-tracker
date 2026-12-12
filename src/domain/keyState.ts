@@ -11,3 +11,11 @@ export function keyState({ localPublicKey, serverPublicKey, hasBackup }: Input):
   if (!hasBackup) return 'missing';
   return localPublicKey !== null && localPublicKey === serverPublicKey ? 'ready' : 'locked';
 }
+
+/**
+ * La llave del teléfono solo se guarda después de verificarla o de crear su
+ * respaldo, así que sin conexión se puede abrir con ella. Se revisa al volver.
+ */
+export function offlineKeyState(localPublicKey: string | null): KeyState | null {
+  return localPublicKey === null ? null : 'ready';
+}

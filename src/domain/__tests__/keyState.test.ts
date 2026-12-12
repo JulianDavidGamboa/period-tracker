@@ -1,4 +1,4 @@
-import { keyState } from '../keyState';
+import { keyState, offlineKeyState } from '../keyState';
 
 describe('keyState', () => {
   it('abre la app si la llave del teléfono es la de la cuenta', () => {
@@ -25,5 +25,15 @@ describe('keyState', () => {
     for (const localPublicKey of [null, 'a']) {
       expect(keyState({ localPublicKey, serverPublicKey: null, hasBackup: false })).toBe('missing');
     }
+  });
+});
+
+describe('offlineKeyState', () => {
+  it('abre con la llave del teléfono si no se puede preguntar al servidor', () => {
+    expect(offlineKeyState('a')).toBe('ready');
+  });
+
+  it('no decide nada sin llave en el teléfono', () => {
+    expect(offlineKeyState(null)).toBeNull();
   });
 });

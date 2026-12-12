@@ -6,13 +6,17 @@ import { Body, Title } from '@/ui/text';
 export default function KeyError() {
   const session = useSession();
   const signOut = useSignOut();
-  const { retry } = useKeyStatus(session.status === 'signedIn' ? session.userId : null);
+  const { retry, retrying } = useKeyStatus(session.status === 'signedIn' ? session.userId : null);
 
   return (
     <Screen>
       <Title>No pudimos revisar tus llaves</Title>
       <Body>Revisa tu internet e inténtalo de nuevo.</Body>
-      <Button label="Reintentar" onPress={retry} />
+      <Button
+        label={retrying ? 'Reintentando…' : 'Reintentar'}
+        disabled={retrying}
+        onPress={retry}
+      />
       <Button label="Cerrar sesión" variant="link" onPress={() => signOut.mutate()} />
     </Screen>
   );

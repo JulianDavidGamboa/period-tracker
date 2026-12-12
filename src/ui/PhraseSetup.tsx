@@ -14,6 +14,7 @@ type Props = {
   role: Role;
   masterKey: Uint8Array;
   replace: boolean;
+  startingOver?: boolean;
   onDone?: () => void;
 };
 
@@ -25,7 +26,8 @@ function pickPositions(length: number): [number, number] {
 }
 
 /** Muestra la frase nueva, pide dos palabras y guarda el respaldo. */
-export function PhraseSetup({ userId, role, masterKey, replace, onDone }: Props) {
+export function PhraseSetup(props: Props) {
+  const { userId, role, masterKey, replace, startingOver, onDone } = props;
   const { colors, fonts, spacing, radius } = useTheme();
   const [words] = useState(generatePhrase);
   const [positions] = useState(() => pickPositions(words.length));
@@ -84,7 +86,7 @@ export function PhraseSetup({ userId, role, masterKey, replace, onDone }: Props)
         disabled={!correct || save.isPending}
         onPress={() =>
           save.mutate(
-            { userId, role, masterKey, phrase: words.join(' '), replace },
+            { userId, role, masterKey, phrase: words.join(' '), replace, startingOver },
             { onSuccess: onDone },
           )
         }

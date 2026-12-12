@@ -13,7 +13,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useSyncExternalStore } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { useKeyStatus, useSaveRole, useSession } from '@/data';
+import { useKeyRevalidation, useKeyStatus, useSaveRole, useSession } from '@/data';
 import { queryClient } from '@/lib/queryClient';
 import { useSettings } from '@/store/settings';
 import { useTheme } from '@/theme/useTheme';
@@ -53,6 +53,7 @@ function Navigator({ fontsReady }: { fontsReady: boolean }) {
     session.status === 'signedIn' && session.role ? session.userId : null,
   );
   const unlocked = keys === 'ready';
+  useKeyRevalidation();
   // Evita que se vea la paleta por defecto antes de cargar la elegida.
   const settingsReady = useSyncExternalStore(
     (notify) => useSettings.persist.onFinishHydration(notify),

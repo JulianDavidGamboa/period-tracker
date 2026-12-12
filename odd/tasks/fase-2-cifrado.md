@@ -32,3 +32,6 @@ Decisiones (no pedidas por el usuario):
 ## Log
 
 - L1. Usuario (2026-12-12): "sigamos con la fase 2, el cifrado"
+- L2. T1-T4 escritas; `pnpm check` (24 pruebas) y `supabase/tests/run.sh` pasan. Sin prueba en dispositivo ni contra el proyecto de Supabase.
+- L3. Verificación independiente: corregidos bucle de la pantalla de error, respaldo pisado por un teléfono desactualizado, arranque sin conexión, llave local ilegible y rol al recuperar.
+- L4. Pendiente: probar en teléfono el ciclo cifrar/descifrar (`TextDecoder`) antes de la fase 3; aplicar la migración en Supabase; review nativa.

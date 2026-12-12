@@ -1,4 +1,4 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useState } from 'react';
@@ -132,7 +132,10 @@ export function useSaveRole() {
 }
 
 export function useSignOut() {
+  const queryClient = useQueryClient();
   return useMutation({
+    // La siguiente sesión vuelve a revisar las llaves desde cero.
+    onSuccess: () => queryClient.removeQueries({ queryKey: ['keys'] }),
     mutationFn: async () => {
       const { error } = await getSupabase().auth.signOut({ scope: 'local' });
       if (error) throw inSpanish(error);

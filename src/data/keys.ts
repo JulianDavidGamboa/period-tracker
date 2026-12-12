@@ -1,9 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as SecureStore from 'expo-secure-store';
+import { useEffect } from 'react';
+import { AppState } from 'react-native';
 
 import { CryptoError, deriveKeys, unwrapMasterKey, wrapMasterKey, type KeyBackup } from '@/crypto';
 import { fromBase64Url, toBase64Url } from '@/crypto/encoding';
-import { keyState, type KeyState } from '@/domain/keyState';
+import { keyState, offlineKeyState, type KeyState } from '@/domain/keyState';
 
 import type { Role } from './auth';
 import { getSupabase } from './supabase';
@@ -36,34 +38,66 @@ async function fetchBackup(userId: string): Promise<KeyBackup | null> {
   return data ? { wrappedKey: data.wrapped_key, kdf: data.kdf } : null;
 }
 
-async function resolveState(userId: string): Promise<KeyState> {
-  const masterKey = await readMasterKey(userId);
-  const profile = await getSupabase()
+/** Una llave local ilegible cuenta como ausente: así se ofrece escribir la frase. */
+async function localPublicKey(userId: string): Promise<string | null> {
+  try {
+    const masterKey = await readMasterKey(userId);
+    return masterKey ? deriveKeys(masterKey).publicKey : null;
+  } catch {
+    return null;
+  }
+}
+
+async function fetchPublicKey(userId: string): Promise<string | null> {
+  const { data, error } = await getSupabase()
     .from('profiles')
     .select('public_key')
     .eq('id', userId)
     .maybeSingle();
-  if (profile.error) throw profile.error;
-
-  return keyState({
-    localPublicKey: masterKey ? deriveKeys(masterKey).publicKey : null,
-    serverPublicKey: profile.data?.public_key ?? null,
-    hasBackup: (await fetchBackup(userId)) !== null,
-  });
+  if (error) throw error;
+  return data?.public_key ?? null;
 }
 
-export function useKeyStatus(userId: string | null): { status: KeyStatus; retry: () => void } {
+async function resolveState(userId: string): Promise<KeyState> {
+  const local = await localPublicKey(userId);
+  try {
+    return keyState({
+      localPublicKey: local,
+      serverPublicKey: await fetchPublicKey(userId),
+      hasBackup: (await fetchBackup(userId)) !== null,
+    });
+  } catch (error) {
+    const offline = offlineKeyState(local);
+    if (offline) return offline;
+    throw error;
+  }
+}
+
+export function useKeyStatus(userId: string | null) {
   const query = useQuery({
     queryKey: queryKey(userId ?? ''),
     queryFn: () => resolveState(userId as string),
     enabled: userId !== null,
     staleTime: Infinity,
+    // Sin esto, montar la pantalla de error vuelve a consultar y entra en bucle.
+    retryOnMount: false,
   });
 
-  return {
-    status: query.data ?? (query.isError && !query.isFetching ? 'error' : 'loading'),
-    retry: () => void query.refetch(),
-  };
+  // Durante un reintento se sigue en la pantalla de error, no en "cargando".
+  const status: KeyStatus = query.data ?? (query.errorUpdateCount > 0 ? 'error' : 'loading');
+
+  return { status, retrying: query.isFetching, retry: () => void query.refetch() };
+}
+
+/** Al volver a la app se revisa si las llaves cambiaron en otro teléfono. */
+export function useKeyRevalidation() {
+  const queryClient = useQueryClient();
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void queryClient.invalidateQueries({ queryKey: ['keys'] });
+    });
+    return () => subscription.remove();
+  }, [queryClient]);
 }
 
 type SaveInput = {
@@ -73,13 +107,16 @@ type SaveInput = {
   phrase: string;
   /** true para pisar un respaldo anterior (frase nueva o empezar de cero). */
   replace: boolean;
+  /** true si la llave maestra es nueva y los datos anteriores se dan por perdidos. */
+  startingOver?: boolean;
 };
 
 /** Sube el respaldo y la llave pública, y guarda la llave maestra en el teléfono. */
 export function useSaveKeys() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ userId, role, masterKey, phrase, replace }: SaveInput) => {
+    mutationFn: async (input: SaveInput) => {
+      const { userId, role, masterKey, phrase, replace, startingOver = false } = input;
       const backup = await wrapMasterKey(masterKey, phrase, userId);
       const { error } = await getSupabase().rpc('save_key_material', {
         p_wrapped_key: backup.wrappedKey,
@@ -87,7 +124,17 @@ export function useSaveKeys() {
         p_public_key: deriveKeys(masterKey).publicKey,
         p_role: role,
         p_replace: replace,
+        // "Frase nueva" conserva la llave; "empezar de cero" reemplaza la que haya ahora.
+        p_expected_public_key: replace
+          ? startingOver
+            ? await fetchPublicKey(userId)
+            : deriveKeys(masterKey).publicKey
+          : null,
       });
+      if (error?.code === '40001') {
+        await queryClient.invalidateQueries({ queryKey: queryKey(userId) });
+        throw new Error('Tus llaves cambiaron en otro teléfono. Vuelve a abrir tu frase.');
+      }
       if (error?.code === '23505') {
         // Otro teléfono ya creó el respaldo: toca escribir esa frase.
         await queryClient.invalidateQueries({ queryKey: queryKey(userId) });
@@ -119,10 +166,20 @@ export function useRecoverKeys() {
       } catch (error) {
         throw new Error(error instanceof CryptoError ? recoverMessages[error.code] : OFFLINE);
       }
-      const { error } = await getSupabase()
+      // Solo se corrige la llave pública; el rol de la cuenta no se toca.
+      const publicKey = deriveKeys(masterKey).publicKey;
+      const updated = await getSupabase()
         .from('profiles')
-        .upsert({ id: userId, role, public_key: deriveKeys(masterKey).publicKey });
-      if (error) throw new Error(OFFLINE);
+        .update({ public_key: publicKey })
+        .eq('id', userId)
+        .select('id');
+      if (updated.error) throw new Error(OFFLINE);
+      if (updated.data.length === 0) {
+        const { error } = await getSupabase()
+          .from('profiles')
+          .insert({ id: userId, role, public_key: publicKey });
+        if (error) throw new Error(OFFLINE);
+      }
       await storeMasterKey(userId, masterKey);
     },
     onSuccess: (_data, { userId }) => queryClient.setQueryData(queryKey(userId), 'ready'),
