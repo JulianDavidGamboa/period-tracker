@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Luna · acceso</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&amp;family=Nunito:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#666}a:hover{color:#333}
+.app *{box-sizing:border-box}
+.app button,.app a{font-family:inherit;cursor:pointer;transition:transform .15s ease,background .25s ease}
+.app button:active,.app a:active{transform:scale(.95)}
+.screen{animation:fadeUp .4s ease both}
+.float{animation:float 3.2s ease-in-out infinite}
+.blink{animation:blink 4s infinite;transform-box:fill-box;transform-origin:center}
+.pulse{animation:pulse 1.4s ease-in-out infinite}
+.swap{animation:swap .5s cubic-bezier(.3,1.6,.5,1) both}
+.bubble{position:absolute;border-radius:50%;animation:float 5s ease-in-out infinite}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes pulse{0%,100%{opacity:.3}50%{opacity:1}}
+@keyframes swap{from{transform:scale(.5) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+</style>
+</helmet>
+<div class="app" style="width: 390px; height: 844px; position: relative; overflow: hidden; background: {{t.bg}}; color: {{t.ink}}; font-family: 'Nunito', system-ui, sans-serif">
+  <span class="bubble" aria-hidden="true" style="width: 180px; height: 180px; left: -60px; top: -40px; background: {{t.soft}}"></span>
+  <span class="bubble" aria-hidden="true" style="width: 120px; height: 120px; right: -40px; top: 120px; background: {{t.soft}}; animation-delay: 1s"></span>
+  <span class="bubble" aria-hidden="true" style="width: 90px; height: 90px; left: 30px; bottom: 60px; background: {{t.soft}}; animation-delay: 2s"></span>
+
+  <div style="position: relative; height: 100%; display: flex; flex-direction: column; padding: 28px 24px 32px; overflow-y: auto">
+
+  <sc-if value="{{showBack}}" hint-placeholder-val="{{ false }}">
+    <button onClick="{{back}}" aria-label="Volver" style="align-self: flex-start; width: 44px; height: 44px; border: none; border-radius: 22px; background: #FFFFFF; color: {{t.deep}}; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px {{t.shadow}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 L8 12 L15 19"></path></svg></button>
+  </sc-if>
+
+  <!-- BIENVENIDA -->
+  <sc-if value="{{isWelcome}}" hint-placeholder-val="{{ true }}">
+  <div class="screen" style="flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center">
+    <p style="margin: 24px 0 0; font-family: 'Quicksand', sans-serif; font-size: 34px; font-weight: 700; letter-spacing: .04em; color: {{t.deep}}">Luna</p>
+    <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px">
+      <div style="position: relative; width: 220px; height: 220px; border-radius: 110px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 16px 40px {{t.shadow}}">
+        <sc-for list="{{shown}}" as="m" hint-placeholder-count="1">
+          <sc-if value="{{m.on}}" hint-placeholder-val="{{ true }}">
+            <div class="swap"><div class="float"><dc-import name="Mascota" kind="{{m.kind}}" mood="{{m.mood}}" primary="{{t.primary}}" deep="{{t.deep}}" ink="{{t.ink}}" size="150" hint-size="150px,150px"></dc-import></div></div>
+          </sc-if>
+        </sc-for>
+      </div>
+      <div style="display: flex; gap: 6px" aria-hidden="true">
+        <sc-for list="{{dots}}" as="d" hint-placeholder-count="7">
+          <span style="height: 8px; border-radius: 4px; transition: all .3s ease; {{d.style}}"></span>
+        </sc-for>
+      </div>
+      <h1 style="margin: 8px 0 0; font-family: 'Quicksand', sans-serif; font-size: 28px; font-weight: 700; line-height: 1.2">Tu ciclo, con cariño</h1>
+      <p style="margin: 0; font-size: 16px; line-height: 1.5; max-width: 300px; opacity: .8">Registra cómo te sientes, entiende cada fase y deja que tu pareja te acompañe.</p>
+    </div>
+    <div style="width: 100%; display: flex; flex-direction: column; gap: 12px">
+      <button onClick="{{goRol}}" style="height: 56px; border: none; border-radius: 28px; background: {{t.deep}}; color: #FFFFFF; font-size: 16px; font-weight: 800">Crear cuenta</button>
+      <button onClick="{{goLogin}}" style="height: 56px; border: 2px solid {{t.primary}}; border-radius: 28px; background: #FFFFFF; color: {{t.deep}}; font-size: 16px; font-weight: 800">Ya tengo cuenta</button>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ROL -->
+  <sc-if value="{{isRol}}" hint-placeholder-val="{{ false }}">
+  <div class="screen" style="flex: 1; display: flex; flex-direction: column; gap: 16px; padding-top: 20px">
+    <h1 style="margin: 0; font-family: 'Quicksand', sans-serif; font-size: 28px; font-weight: 700; line-height: 1.2">¿Cómo vas a usar Luna?</h1>
+    <p style="margin: 0; font-size: 15px; opacity: .8">Así te mostramos lo que necesitas.</p>
+    <sc-for list="{{roles}}" as="r" hint-placeholder-count="2">
+      <button onClick="{{r.pick}}" aria-pressed="{{r.on}}" style="border-radius: 28px; padding: 18px; display: flex; align-items: center; gap: 16px; text-align: left; color: {{t.ink}}; {{r.style}}">
+        <span style="flex: none; width: 84px; height: 84px; border-radius: 42px; background: {{t.soft}}; display: flex; align-items: center; justify-content: center">
+          <dc-import name="Mascota" kind="{{r.kind}}" mood="{{r.mood}}" primary="{{t.primary}}" deep="{{t.deep}}" ink="{{t.ink}}" size="70" hint-size="70px,70px"></dc-import>
+        </span>
+        <span>
+          <span style="display: block; font-family: 'Quicksand', sans-serif; font-size: 19px; font-weight: 700">{{r.title}}</span>
+          <span style="display: block; margin-top: 4px; font-size: 14px; line-height: 1.4; opacity: .8">{{r.desc}}</span>
+        </span>
+      </button>
+    </sc-for>
+    <div style="flex: 1"></div>
+    <button onClick="{{goSignup}}" style="height: 56px; border: none; border-radius: 28px; background: {{t.deep}}; color: #FFFFFF; font-size: 16px; font-weight: 800">Continuar</button>
+  </div>
+  </sc-if>
+
+  <!-- CREAR CUENTA -->
+  <sc-if value="{{isSignup}}" hint-placeholder-val="{{ false }}">
+  <div class="screen" style="flex: 1; display: flex; flex-direction: column; gap: 14px; padding-top: 16px">
+    <div>
+      <h1 style="margin: 0; font-family: 'Quicksand', sans-serif; font-size: 28px; font-weight: 700">Crea tu cuenta</h1>
+      <p style="margin: 4px 0 0; font-size: 15px; opacity: .8">{{signupSub}}</p>
+    </div>
+    <label for="nombre" style="font-size: 13px; font-weight: 800; margin-bottom: -8px">¿Cómo te llamamos?</label>
+    <input id="nombre" placeholder="Tu nombre o apodo" style="height: 52px; border: 2px solid {{t.soft}}; border-radius: 18px; padding: 0 16px; font-family: inherit; font-size: 16px; color: {{t.ink}}; background: #FFFFFF; outline-color: {{t.primary}}">
+    <label for="correo1" style="font-size: 13px; font-weight: 800; margin-bottom: -8px">Correo</label>
+    <input id="correo1" type="email" placeholder="tucorreo@ejemplo.com" style="height: 52px; border: 2px solid {{t.soft}}; border-radius: 18px; padding: 0 16px; font-family: inherit; font-size: 16px; color: {{t.ink}}; background: #FFFFFF; outline-color: {{t.primary}}">
+    <label for="clave1" style="font-size: 13px; font-weight: 800; margin-bottom: -8px">Contraseña</label>
+    <div style="position: relative">
+      <input id="clave1" type="{{pwType}}" placeholder="Mínimo 8 caracteres" style="width: 100%; height: 52px; border: 2px solid {{t.soft}}; border-radius: 18px; padding: 0 56px 0 16px; font-family: inherit; font-size: 16px; color: {{t.ink}}; background: #FFFFFF; outline-color: {{t.primary}}">
+      <button onClick="{{togglePw}}" aria-label="{{pwAria}}" style="position: absolute; right: 4px; top: 4px; width: 44px; height: 44px; border: none; border-radius: 22px; background: transparent; color: {{t.deep}}; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{eyeIcon}}"></path></svg></button>
+    </div>
+    <button onClick="{{toggleTerms}}" aria-pressed="{{terms}}" style="display: flex; align-items: center; gap: 10px; border: none; background: transparent; padding: 4px 0; text-align: left; color: {{t.ink}}; font-size: 13px; line-height: 1.4">
+      <span style="flex: none; width: 24px; height: 24px; border-radius: 8px; display: flex; align-items: center; justify-content: center; {{termsBox}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 L10 17 L19 7"></path></svg></span>
+      Acepto los términos y la política de privacidad. Mis datos de salud son solo míos.
+    </button>
+    <a href="Main.dc.html" style="height: 56px; border-radius: 28px; background: {{t.deep}}; color: #FFFFFF; font-size: 16px; font-weight: 800; text-decoration: none; display: flex; align-items: center; justify-content: center">Crear cuenta</a>
+    <div style="display: flex; align-items: center; gap: 10px; font-size: 13px; opacity: .7"><span style="flex: 1; height: 1px; background: {{t.ink}}; opacity: .25"></span>o<span style="flex: 1; height: 1px; background: {{t.ink}}; opacity: .25"></span></div>
+    <a href="Main.dc.html" style="height: 52px; border: 2px solid {{t.soft}}; border-radius: 26px; background: #FFFFFF; color: {{t.ink}}; font-size: 15px; font-weight: 800; text-decoration: none; display: flex; align-items: center; justify-content: center">Continuar con Google</a>
+    <p style="margin: 0; text-align: center; font-size: 14px">¿Ya tienes cuenta? <button onClick="{{goLogin}}" style="border: none; background: transparent; padding: 8px 4px; color: {{t.deep}}; font-size: 14px; font-weight: 800; text-decoration: underline">Inicia sesión</button></p>
+  </div>
+  </sc-if>
+
+  <!-- INICIAR SESIÓN -->
+  <sc-if value="{{isLogin}}" hint-placeholder-val="{{ false }}">
+  <div class="screen" style="flex: 1; display: flex; flex-direction: column; gap: 14px; padding-top: 8px">
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; margin-bottom: 6px">
+      <div class="float"><dc-import name="Mascota" kind="{{kind}}" mood="feliz" acc="corazones" primary="{{t.primary}}" deep="{{t.deep}}" ink="{{t.ink}}" size="110" hint-size="110px,110px"></dc-import></div>
+      <h1 style="margin: 0; font-family: 'Quicksand', sans-serif; font-size: 28px; font-weight: 700">¡Qué bueno verte!</h1>
+      <p style="margin: 0; font-size: 15px; opacity: .8">Inicia sesión para seguir tu ciclo</p>
+    </div>
+    <label for="correo2" style="font-size: 13px; font-weight: 800; margin-bottom: -8px">Correo</label>
+    <input id="correo2" type="email" placeholder="tucorreo@ejemplo.com" style="height: 52px; border: 2px solid {{t.soft}}; border-radius: 18px; padding: 0 16px; font-family: inherit; font-size: 16px; color: {{t.ink}}; background: #FFFFFF; outline-color: {{t.primary}}">
+    <label for="clave2" style="font-size: 13px; font-weight: 800; margin-bottom: -8px">Contraseña</label>
+    <div style="position: relative">
+      <input id="clave2" type="{{pwType}}" placeholder="Tu contraseña" style="width: 100%; height: 52px; border: 2px solid {{t.soft}}; border-radius: 18px; padding: 0 56px 0 16px; font-family: inherit; font-size: 16px; color: {{t.ink}}; background: #FFFFFF; outline-color: {{t.primary}}">
+      <button onClick="{{togglePw}}" aria-label="{{pwAria}}" style="position: absolute; right: 4px; top: 4px; width: 44px; height: 44px; border: none; border-radius: 22px; background: transparent; color: {{t.deep}}; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{eyeIcon}}"></path></svg></button>
+    </div>
+    <button onClick="{{goForgot}}" style="align-self: flex-end; border: none; background: transparent; padding: 6px 0; color: {{t.deep}}; font-size: 13px; font-weight: 800">¿Olvidaste tu contraseña?</button>
+    <a href="Main.dc.html" style="height: 56px; border-radius: 28px; background: {{t.deep}}; color: #FFFFFF; font-size: 16px; font-weight: 800; text-decoration: none; display: flex; align-items: center; justify-content: center">Iniciar sesión</a>
+    <div style="display: flex; align-items: center; gap: 10px; font-size: 13px; opacity: .7"><span style="flex: 1; height: 1px; background: {{t.ink}}; opacity: .25"></span>o<span style="flex: 1; height: 1px; background: {{t.ink}}; opacity: .25"></span></div>
+    <a href="Main.dc.html" style="height: 52px; border: 2px solid {{t.soft}}; border-radius: 26px; background: #FFFFFF; color: {{t.ink}}; font-size: 15px; font-weight: 800; text-decoration: none; display: flex; align-items: center; justify-content: center">Continuar con Google</a>
+    <p style="margin: 0; text-align: center; font-size: 14px">¿Aún no tienes cuenta? <button onClick="{{goRol}}" style="border: none; background: transparent; padding: 8px 4px; color: {{t.deep}}; font-size: 14px; font-weight: 800; text-decoration: underline">Crea tu cuenta</button></p>
+  </div>
+  </sc-if>
+
+  <!-- RECUPERAR -->
+  <sc-if value="{{isForgot}}" hint-placeholder-val="{{ false }}">
+  <div class="screen" style="flex: 1; display: flex; flex-direction: column; gap: 14px; padding-top: 16px">
+    <h1 style="margin: 0; font-family: 'Quicksand', sans-serif; font-size: 28px; font-weight: 700">Recupera tu contraseña</h1>
+    <p style="margin: 0; font-size: 15px; line-height: 1.5; opacity: .8">Escribe tu correo y te enviaremos un enlace para crear una nueva.</p>
+    <label for="correo3" style="font-size: 13px; font-weight: 800; margin-bottom: -8px">Correo</label>
+    <input id="correo3" type="email" placeholder="tucorreo@ejemplo.com" style="height: 52px; border: 2px solid {{t.soft}}; border-radius: 18px; padding: 0 16px; font-family: inherit; font-size: 16px; color: {{t.ink}}; background: #FFFFFF; outline-color: {{t.primary}}">
+    <button onClick="{{sendLink}}" style="height: 56px; border: none; border-radius: 28px; background: {{t.deep}}; color: #FFFFFF; font-size: 16px; font-weight: 800">Enviar enlace</button>
+    <sc-if value="{{sent}}" hint-placeholder-val="{{ false }}">
+      <div class="swap" style="display: flex; align-items: center; gap: 12px; background: #FFFFFF; border-radius: 22px; padding: 12px 14px">
+        <dc-import name="Mascota" kind="{{kind}}" mood="brillo" primary="{{t.primary}}" deep="{{t.deep}}" ink="{{t.ink}}" size="56" hint-size="56px,56px"></dc-import>
+        <p style="margin: 0; font-size: 14px; line-height: 1.4"><strong>¡Listo!</strong> Revisa tu correo, el enlace llega en unos minutos.</p>
+      </div>
+    </sc-if>
+  </div>
+  </sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tema":{"editor":"enum","options":["rosa","lavanda","menta","durazno","cielo","limon"],"default":"rosa"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { step: 'welcome', hist: [], idx: 0, role: 'ella', pw: false, terms: true, sent: false };
+    this.KINDS = ['luna', 'gata', 'perro', 'pollita', 'pez', 'nube', 'fresa'];
+    this.PAL = {
+      rosa:    { primary: '#F59BBE', deep: '#B23A68', soft: '#FDE4EE', bg: '#FFF8FB', ink: '#4A2A3A', shadow: 'rgba(178,58,104,.12)' },
+      lavanda: { primary: '#BCA6F2', deep: '#6A4CB5', soft: '#EEE8FD', bg: '#FBF9FF', ink: '#33284D', shadow: 'rgba(106,76,181,.12)' },
+      menta:   { primary: '#8EDCC4', deep: '#2B7A62', soft: '#E2F6EF', bg: '#F7FDFA', ink: '#1F3D33', shadow: 'rgba(43,122,98,.12)' },
+      durazno: { primary: '#FFBC9C', deep: '#A34B26', soft: '#FFEBE0', bg: '#FFFAF6', ink: '#4A2E22', shadow: 'rgba(163,75,38,.12)' },
+      cielo:   { primary: '#9BCBF3', deep: '#2C6AA0', soft: '#E3F0FC', bg: '#F7FBFF', ink: '#1F3247', shadow: 'rgba(44,106,160,.12)' },
+      limon:   { primary: '#F3D97E', deep: '#7A6100', soft: '#FBF3D3', bg: '#FFFDF5', ink: '#3D3415', shadow: 'rgba(122,97,0,.12)' }
+    };
+  }
+  componentDidMount() { this._iv = setInterval(() => this.setState({ idx: (this.state.idx + 1) % 7 }), 2200); }
+  componentWillUnmount() { clearInterval(this._iv); }
+  go(step) { this.setState({ step, hist: this.state.hist.concat(this.state.step), sent: false }); }
+  renderVals() {
+    const s = this.state;
+    const t = this.PAL[this.props.tema] || this.PAL.rosa;
+    const moods = ['feliz', 'brillo', 'tranquila', 'amada', 'feliz', 'brillo', 'amada'];
+    const roles = [
+      { k: 'ella', kind: 'gata', mood: 'brillo', title: 'Llevo mi ciclo', desc: 'Registra tu periodo, síntomas y ánimo, y comparte lo que quieras.' },
+      { k: 'pareja', kind: 'perro', mood: 'amada', title: 'Acompaño a mi pareja', desc: 'Recibe tips según su fase y registra tus cuidados para ella.' }
+    ].map((r) => ({ ...r, on: s.role === r.k, pick: () => this.setState({ role: r.k }),
+      style: s.role === r.k ? 'background: #FFFFFF; border: 3px solid ' + t.deep + '; box-shadow: 0 10px 26px ' + t.shadow + ';' : 'background: #FFFFFF; border: 3px solid ' + t.soft + ';' }));
+    const EYE = 'M2 12 C5 6 9 4 12 4 C15 4 19 6 22 12 C19 18 15 20 12 20 C9 20 5 18 2 12 Z M12 9 a3 3 0 1 0 0.01 0';
+    const EYE_OFF = 'M2 12 C5 6 9 4 12 4 C15 4 19 6 22 12 C19 18 15 20 12 20 C9 20 5 18 2 12 Z M4 4 L20 20';
+    return {
+      t, kind: this.KINDS[s.idx],
+      isWelcome: s.step === 'welcome', isRol: s.step === 'rol', isSignup: s.step === 'signup', isLogin: s.step === 'login', isForgot: s.step === 'forgot',
+      showBack: s.step !== 'welcome',
+      back: () => { const h = s.hist.slice(); const prev = h.pop() || 'welcome'; this.setState({ step: prev, hist: h, sent: false }); },
+      goRol: () => this.go('rol'), goLogin: () => this.go('login'), goSignup: () => this.go('signup'), goForgot: () => this.go('forgot'),
+      shown: this.KINDS.map((kind, i) => ({ kind, mood: moods[i], on: i === s.idx })),
+      dots: this.KINDS.map((k, i) => ({ style: 'width: ' + (i === s.idx ? 22 : 8) + 'px; background: ' + (i === s.idx ? t.deep : t.primary) + ';' })),
+      roles,
+      signupSub: s.role === 'ella' ? 'Vas a llevar tu ciclo. Luego podrás vincular a tu pareja.' : 'Vas a acompañar a tu pareja. Después ingresa su código.',
+      pwType: s.pw ? 'text' : 'password', pwAria: s.pw ? 'Ocultar contraseña' : 'Mostrar contraseña', eyeIcon: s.pw ? EYE_OFF : EYE,
+      togglePw: () => this.setState({ pw: !this.state.pw }),
+      terms: s.terms, toggleTerms: () => this.setState({ terms: !this.state.terms }),
+      termsBox: s.terms ? 'background: ' + t.deep + ';' : 'background: #FFFFFF; border: 2px solid ' + t.primary + ';',
+      sent: s.sent, sendLink: () => this.setState({ sent: true })
+    };
+  }
+}
+</script>
+</body>
+</html>

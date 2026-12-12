@@ -4,3 +4,5 @@ dist
 android
 ios
 package-lock.json
+docs/prototype/*.html
+docs/prototype/*.json
