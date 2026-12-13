@@ -159,6 +159,9 @@ misma pantalla; en la app son roles distintos).
 
 - **Vinculación:** "Pídele a tu pareja que escanee este código desde su app", QR, "o comparte
   el código" **LUNA-XXXX**, estado "Esperando a tu pareja…" / "Vinculada con tu pareja".
+- **Confirmación:** al vincularse, ella ve los seis dígitos y elige **Coinciden** / **No
+  coinciden**. Los interruptores empiezan apagados en cada vínculo nuevo. **Desvincular** pide
+  confirmación y está en las dos apps.
 - **Qué puede ver tu pareja** (interruptores): Fase del ciclo (siempre, bloqueado: "así recibe
   recomendaciones"), Días para tu periodo, Estado de ánimo, Síntomas.
 - **Cuidados por calificar:** "Tu pareja dice que te cuidó" con cada cuidado, calificación de
