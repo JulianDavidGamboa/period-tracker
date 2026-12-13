@@ -9,7 +9,13 @@ import { useCycle } from '@/ui/useCycle';
 
 import { LogForm } from './LogForm';
 
-export function EntryEditor({ date }: { date: string }) {
+type Props = {
+  date: string;
+  /** true al escribir algo sin guardar; false cuando ya quedó guardado. */
+  onUnsaved?: (unsaved: boolean) => void;
+};
+
+export function EntryEditor({ date, onUnsaved }: Props) {
   const { userId, query, entries } = useCycle();
   const save = useSaveEntry(userId);
   const { spacing } = useTheme();
@@ -32,10 +38,13 @@ export function EntryEditor({ date }: { date: string }) {
           onSave={(entry) => {
             // Sin teclado no se puede seguir escribiendo en un campo ya enfocado.
             Keyboard.dismiss();
-            save.mutate(entry);
+            save.mutate(entry, { onSuccess: () => onUnsaved?.(false) });
           }}
           // Al seguir editando, el aviso de guardado deja de ser cierto.
-          onEdit={() => save.isSuccess && save.reset()}
+          onEdit={() => {
+            onUnsaved?.(true);
+            if (save.isSuccess) save.reset();
+          }}
         />
       </View>
       <ErrorText error={save.error} />

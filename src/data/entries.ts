@@ -76,13 +76,12 @@ export function useSaveEntry(userId: string | null) {
       if (error) throw new Error('No pudimos guardar tu registro. Inténtalo de nuevo.');
     },
     onSuccess: async (_data, entry) => {
-      await queryClient.cancelQueries({ queryKey: [...entriesKey, userId] });
-      queryClient.setQueryData<Entries>(
-        [...entriesKey, userId],
-        (current) => current && { ...current, [entry.date]: entry },
-      );
-      // Sin datos previos en memoria, se vuelven a pedir.
-      await queryClient.invalidateQueries({ queryKey: [...entriesKey, userId] });
+      const queryKey = [...entriesKey, userId];
+      await queryClient.cancelQueries({ queryKey });
+      const current = queryClient.getQueryData<Entries>(queryKey);
+      if (current) queryClient.setQueryData(queryKey, { ...current, [entry.date]: entry });
+      // Sin datos previos se vuelven a pedir, sin hacer esperar al guardado.
+      else void queryClient.invalidateQueries({ queryKey });
     },
   });
 }
