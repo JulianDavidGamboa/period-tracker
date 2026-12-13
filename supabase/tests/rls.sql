@@ -61,8 +61,27 @@ select public.save_key_material('v1.de-b', '{}', repeat('b', 43), 'pareja', true
 call public.expect_error(
   $q$update public.user_keys set user_id = '00000000-0000-0000-0000-00000000000a'$q$);
 
+-- Registros diarios: solo ella ve y cambia los suyos.
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+insert into public.cycle_entries (day_id, payload) values (repeat('d', 43), 'v1.dia-a');
+call public.expect_rows('select * from public.cycle_entries', 1);
+call public.expect_rows($q$update public.cycle_entries set payload = 'v1.dia-a2'$q$, 1);
+
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+call public.expect_rows('select * from public.cycle_entries', 0);
+call public.expect_rows($q$update public.cycle_entries set payload = 'robada'$q$, 0);
+call public.expect_rows('delete from public.cycle_entries', 0);
+call public.expect_error(
+  $q$insert into public.cycle_entries (user_id, day_id, payload)
+     values ('00000000-0000-0000-0000-00000000000a', repeat('e', 43), 'x')$q$);
+
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+call public.expect_rows($q$select * from public.cycle_entries where payload = 'v1.dia-a2'$q$, 1);
+call public.expect_rows('delete from public.cycle_entries', 1);
+
 set role anon;
 set request.jwt.claim.sub = '';
+call public.expect_error('select * from public.cycle_entries');
 call public.expect_error('select * from public.user_keys');
 call public.expect_error('select * from public.profiles');
 call public.expect_error(

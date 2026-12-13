@@ -4,6 +4,7 @@ import {
   dayInfo,
   daysToFertile,
   daysToNextPeriod,
+  topSymptom,
   type FlowDay,
 } from '../cycle';
 
@@ -112,5 +113,17 @@ describe('cuentas para Inicio', () => {
     expect(daysToFertile(model, '2026-12-03')).toBe(7);
     expect(daysToFertile(model, '2026-12-12')).toBe(0);
     expect(daysToFertile(model, '2026-12-20')).toBe(18);
+  });
+});
+
+describe('topSymptom', () => {
+  it('da el síntoma más repetido entre dos fechas', () => {
+    const days = [
+      { date: '2026-12-01', symptoms: ['colicos', 'antojos'] },
+      { date: '2026-12-02', symptoms: ['colicos'] },
+      { date: '2027-01-01', symptoms: ['antojos', 'antojos'] },
+    ];
+    expect(topSymptom(days, '2026-12-01', '2026-12-31')).toBe('colicos');
+    expect(topSymptom(days, '2026-11-01', '2026-11-30')).toBeNull();
   });
 });

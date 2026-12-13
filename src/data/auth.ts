@@ -135,7 +135,11 @@ export function useSignOut() {
   const queryClient = useQueryClient();
   return useMutation({
     // La siguiente sesión vuelve a revisar las llaves desde cero.
-    onSuccess: () => queryClient.removeQueries({ queryKey: ['keys'] }),
+    // Los registros descifrados tampoco deben quedar en memoria.
+    onSuccess: () => {
+      queryClient.removeQueries({ queryKey: ['keys'] });
+      queryClient.removeQueries({ queryKey: ['entries'] });
+    },
     mutationFn: async () => {
       const { error } = await getSupabase().auth.signOut({ scope: 'local' });
       if (error) throw inSpanish(error);

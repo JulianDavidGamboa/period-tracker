@@ -144,3 +144,17 @@ export function daysToFertile(model: CycleModel, today: string): number {
   }
   return 0;
 }
+
+/** El síntoma más anotado entre dos fechas, incluidas. */
+export function topSymptom<T extends string>(
+  days: { date: string; symptoms: T[] }[],
+  from: string,
+  to: string,
+): T | null {
+  const count = new Map<T, number>();
+  for (const day of days) {
+    if (day.date < from || day.date > to) continue;
+    for (const symptom of day.symptoms) count.set(symptom, (count.get(symptom) ?? 0) + 1);
+  }
+  return [...count].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+}

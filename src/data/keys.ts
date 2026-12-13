@@ -10,19 +10,13 @@ import { saveOutcome, type ServerBackup } from '@/domain/saveOutcome';
 
 import type { Role } from './auth';
 import { getSupabase } from './supabase';
+import { timeout } from './timeout';
 
 export type KeyStatus = KeyState | 'loading' | 'error';
 
 const OFFLINE = 'No pudimos conectar. Revisa tu internet e inténtalo de nuevo.';
 const storeName = (userId: string) => `luna.master.${userId}`;
 const queryKey = (userId: string) => ['keys', userId];
-
-/** React Native no corta una conexión colgada, así que cada petición lleva límite. */
-function timeout(): AbortSignal {
-  const controller = new AbortController();
-  setTimeout(() => controller.abort(), 20_000);
-  return controller.signal;
-}
 
 /** La llave maestra de este teléfono, si ya la tiene. */
 export async function readMasterKey(userId: string): Promise<Uint8Array | null> {
@@ -206,8 +200,20 @@ export function useSaveKeys() {
         }
       }
       await storeMasterKey(userId, masterKey);
+      // Lo cifrado con la llave anterior ya no se puede leer. Si el borrado falla,
+      // esos bloques se ignoran al cargar.
+      if (startingOver) {
+        await getSupabase()
+          .from('cycle_entries')
+          .delete()
+          .eq('user_id', userId)
+          .abortSignal(timeout());
+      }
     },
-    onSuccess: (_data, { userId }) => queryClient.setQueryData(queryKey(userId), 'ready'),
+    onSuccess: (_data, { userId }) => {
+      queryClient.removeQueries({ queryKey: ['entries'] });
+      queryClient.setQueryData(queryKey(userId), 'ready');
+    },
   });
 }
 
