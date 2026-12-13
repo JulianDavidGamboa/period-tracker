@@ -38,7 +38,7 @@ Supuestos (no pedidos, revisables):
 - [x] T2 (S1, S2, S6) Migración y pruebas RLS. Inline. `rls.sh`: todo correcto.
 - [x] T3 (S1-S6) Capa de datos. Inline.
 - [x] T4 (S1, S2, S5, S6) Pantallas y dependencias (cámara, QR). Inline.
-- [ ] T5 Documentos, verificación independiente y review. Inline + verificador.
+- [x] T5 Documentos, verificación independiente y review. Inline + verificador.
 
 ## Log
 
@@ -49,3 +49,8 @@ Supuestos (no pedidos, revisables):
   confirmación (prueba RED→GREEN) y que la renovación del código dependía del reloj del
   teléfono. Corregidos. Queda abierto: con dos teléfonos en la cuenta de ella, cada uno tiene
   sus propios interruptores y el más viejo puede volver a publicar lo que apagó en el otro.
+- L4 (2026-12-13): review nativo (riesgo, resiliencia, fiabilidad). Tres hallazgos críticos
+  corregidos: códigos sondeables al crearlos y interruptores distintos en cada teléfono (ahora
+  en `share_prefs`, cifrados; cierra lo abierto en L3). Aprobado con 6 advertencias sin
+  bloquear en `src/data/pairing.ts`, su prueba, `usePublishShared.ts` y `partner.tsx`.
+  Pendiente: probar en dos teléfonos.
