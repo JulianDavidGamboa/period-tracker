@@ -37,7 +37,15 @@
       ],
       "expo-secure-store",
       "expo-web-browser",
-      "expo-asset"
+      "expo-asset",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Luna usa la cámara para escanear el código QR de tu pareja.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ]
     ],
     "scheme": "luna",
     "experiments": {
