@@ -36,8 +36,8 @@ Supuestos (no pedidos, revisables):
 
 - [x] T1 (S1, S3, S4) Dominio y cifrado: código, QR, llave de pareja, dígitos, estado compartido. Inline. RED→GREEN, 69 pruebas.
 - [x] T2 (S1, S2, S6) Migración y pruebas RLS. Inline. `rls.sh`: todo correcto.
-- [ ] T3 (S1-S6) Capa de datos. Inline.
-- [ ] T4 (S1, S2, S5, S6) Pantallas y dependencias (cámara, QR). Inline.
+- [x] T3 (S1-S6) Capa de datos. Inline.
+- [x] T4 (S1, S2, S5, S6) Pantallas y dependencias (cámara, QR). Inline.
 - [ ] T5 Documentos, verificación independiente y review. Inline + verificador.
 
 ## Log
@@ -45,3 +45,7 @@ Supuestos (no pedidos, revisables):
 - L1 (2026-12-13): "Listo, ya cargo. Sigue con la siguiente fase"
 - L2 (2026-12-13): a "¿Edge Function o función SQL?" respondió "Función SQL". Actualizar
   docs/architecture.md.
+- L3 (2026-12-13): el verificador halló que volver a vincularse con la misma pareja saltaba la
+  confirmación (prueba RED→GREEN) y que la renovación del código dependía del reloj del
+  teléfono. Corregidos. Queda abierto: con dos teléfonos en la cuenta de ella, cada uno tiene
+  sus propios interruptores y el más viejo puede volver a publicar lo que apagó en el otro.

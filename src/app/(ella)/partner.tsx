@@ -44,7 +44,7 @@ export default function Partner() {
           <Button
             label="Coinciden"
             disabled={confirm.isPending}
-            onPress={() => confirm.mutate(linked.partnerKey)}
+            onPress={() => confirm.mutate(linked)}
           />
           <Button
             label="No coinciden"

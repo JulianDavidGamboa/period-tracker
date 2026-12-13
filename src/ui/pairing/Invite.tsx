@@ -10,6 +10,9 @@ import { Card } from '../Card';
 import { Body, ErrorText } from '../text';
 import { Digits } from './Digits';
 
+/** Un poco menos de los 15 minutos que dura en el servidor. */
+const INVITE_LIFETIME = 14 * 60 * 1000;
+
 /** El QR y el código de ella. Se renueva solo cuando vence. */
 export function Invite({ userId }: { userId: string }) {
   const { colors, spacing } = useTheme();
@@ -18,7 +21,8 @@ export function Invite({ userId }: { userId: string }) {
   useEffect(() => mutate(), [mutate]);
   useEffect(() => {
     if (!data) return;
-    const timer = setTimeout(() => mutate(), Math.max(data.expiresAt - Date.now(), 30_000));
+    // Se cuenta en este teléfono: su reloj puede no coincidir con el del servidor.
+    const timer = setTimeout(() => mutate(), INVITE_LIFETIME);
     return () => clearTimeout(timer);
   }, [data, mutate]);
 

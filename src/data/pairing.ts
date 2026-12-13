@@ -27,7 +27,7 @@ const OFFLINE = 'No pudimos conectar. Revisa tu internet e inténtalo de nuevo.'
 const MISMATCH = 'La llave no coincide con el código QR, así que no los vinculamos.';
 /** Huella que traía el QR escaneado, hasta comprobarla contra el servidor. */
 const expectedName = (userId: string) => `luna.expected.${userId}`;
-/** Llave de la pareja cuyos dígitos ya confirmó ella. */
+/** Vínculo y llave cuyos dígitos ya confirmó ella. */
 const confirmedName = (userId: string) => `luna.partner.${userId}`;
 
 export type Couple = {
@@ -52,7 +52,10 @@ async function removeCouple(id: string) {
   if (error) throw new Error(OFFLINE);
 }
 
-async function fetchCouple(userId: string): Promise<Couple | null> {
+/** Va atado al vínculo: uno nuevo se confirma otra vez, aunque sea la misma persona. */
+const confirmation = (coupleId: string, partnerKey: string) => `${coupleId}:${partnerKey}`;
+
+export async function fetchCouple(userId: string): Promise<Couple | null> {
   const { data, error } = await getSupabase().rpc('my_couple').abortSignal(timeout());
   if (error) throw new Error('No pudimos revisar tu vínculo. Revisa tu internet.');
   const row = (data as { couple_id: string; partner_key: string }[])[0];
@@ -69,7 +72,9 @@ async function fetchCouple(userId: string): Promise<Couple | null> {
     id: row.couple_id,
     partnerKey: row.partner_key,
     digits: verificationDigits(keys.publicKey, row.partner_key),
-    confirmed: (await SecureStore.getItemAsync(confirmedName(userId))) === row.partner_key,
+    confirmed:
+      (await SecureStore.getItemAsync(confirmedName(userId))) ===
+      confirmation(row.couple_id, row.partner_key),
   };
 }
 
@@ -91,7 +96,7 @@ export function useCreateInvite(userId: string | null) {
       const { publicKey } = await requireKeys(userId);
       for (let attempt = 0; attempt < 3; attempt++) {
         const code = generateCode();
-        const { data, error } = await getSupabase()
+        const { error } = await getSupabase()
           .rpc('create_pair_invite', { p_code: code })
           .abortSignal(timeout());
         // Otra persona tiene ahora mismo ese código: se prueba con otro.
@@ -100,7 +105,6 @@ export function useCreateInvite(userId: string | null) {
         return {
           code,
           qr: qrPayload(code, fingerprint(publicKey)),
-          expiresAt: Date.parse(data as string),
         };
       }
       throw new Error('No pudimos crear el código. Inténtalo de nuevo.');
@@ -139,12 +143,16 @@ export function useRedeemInvite(userId: string | null) {
   });
 }
 
+export async function confirmPartner(userId: string, couple: Pick<Couple, 'id' | 'partnerKey'>) {
+  await SecureStore.setItemAsync(confirmedName(userId), confirmation(couple.id, couple.partnerKey));
+}
+
 export function useConfirmPartner(userId: string | null) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (partnerKey: string) => {
+    mutationFn: async (couple: Couple) => {
       if (!userId) throw new Error(OFFLINE);
-      await SecureStore.setItemAsync(confirmedName(userId), partnerKey);
+      await confirmPartner(userId, couple);
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: coupleKey }),
   });
