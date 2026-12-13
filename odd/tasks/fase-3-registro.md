@@ -38,3 +38,8 @@ Supuestos para ciclos reales (no están en el diseño):
 - L1. Usuario (2026-12-12): "Sigue con la siguiente fase"
 - L2. Usuario, sobre agregar registro de días pasados: "Si"
 - L3. Sin probar en teléfono ni contra Supabase. Falta aplicar la migración de registros.
+- L4. Verificación independiente: 8 fallos, todos corregidos (`8017d00`, `32685cf`).
+- L5. Review nativa de `main..32685cf`: aprobada. Avisos no bloqueantes: (a) guardar espera a
+  recargar todo el historial; (b) los bloques ilegibles se omiten sin avisar; (c) la pestaña
+  Registro puede quedar en ayer pasada la medianoche; (d) una cuenta de pareja puede abrir
+  `log-day` por enlace; (e) sin pruebas de la capa de datos.
