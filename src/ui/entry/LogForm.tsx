@@ -25,6 +25,8 @@ type Props = {
   initial: DailyEntry;
   saving: boolean;
   onSave: (entry: DailyEntry) => void;
+  /** Se llama con cada cambio, para quitar el aviso de guardado. */
+  onEdit: () => void;
 };
 
 const flowOptions = {
@@ -46,13 +48,26 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-export function LogForm({ initial, saving, onSave }: Props) {
+export function LogForm({ initial, saving, onSave, onEdit }: Props) {
   const mascot = useSettings((s) => s.mascot);
-  const [entry, setEntry] = useState(initial);
-  const [weight, setWeight] = useState(() => shown(initial.weight));
-  const [temperature, setTemperature] = useState(() => shown(initial.temperature));
+  const [entry, updateEntry] = useState(initial);
+  const [weight, updateWeight] = useState(() => shown(initial.weight));
+  const [temperature, updateTemperature] = useState(() => shown(initial.temperature));
   const [more, setMore] = useState(false);
   const [error, setError] = useState<Error | null>(null);
+
+  const setEntry = (change: (current: DailyEntry) => DailyEntry) => {
+    onEdit();
+    updateEntry(change);
+  };
+  const setWeight = (text: string) => {
+    onEdit();
+    updateWeight(text);
+  };
+  const setTemperature = (text: string) => {
+    onEdit();
+    updateTemperature(text);
+  };
 
   /** Tocar lo que ya está elegido lo quita. */
   function pick<K extends 'flow' | 'mood' | 'energy' | 'sex' | 'contraceptive'>(

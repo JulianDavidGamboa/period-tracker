@@ -1,5 +1,5 @@
 /** El formulario de un día, con su carga y su guardado. */
-import { View } from 'react-native';
+import { Keyboard, View } from 'react-native';
 
 import { useSaveEntry } from '@/data';
 import { useTheme } from '@/theme/useTheme';
@@ -22,8 +22,6 @@ export function EntryEditor({ date }: { date: string }) {
       <View
         // No se escribe mientras se guarda: al terminar, el formulario se rearma.
         pointerEvents={save.isPending ? 'none' : 'auto'}
-        // Al seguir editando, el aviso de guardado deja de ser cierto.
-        onTouchStart={() => save.isSuccess && save.reset()}
         style={{ gap: spacing.lg }}
       >
         <LogForm
@@ -31,7 +29,13 @@ export function EntryEditor({ date }: { date: string }) {
           key={JSON.stringify(initial)}
           initial={initial}
           saving={save.isPending}
-          onSave={(entry) => save.mutate(entry)}
+          onSave={(entry) => {
+            // Sin teclado no se puede seguir escribiendo en un campo ya enfocado.
+            Keyboard.dismiss();
+            save.mutate(entry);
+          }}
+          // Al seguir editando, el aviso de guardado deja de ser cierto.
+          onEdit={() => save.isSuccess && save.reset()}
         />
       </View>
       <ErrorText error={save.error} />
