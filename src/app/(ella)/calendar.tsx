@@ -25,7 +25,8 @@ export default function Calendar() {
   // 12 meses atrás y 3 adelante.
   const arrow = (step: -1 | 1) => {
     const target = addMonths(month, step);
-    const off = target < addMonths(current, -12) || target > addMonths(current, 3);
+    // Desde un mes más viejo (abierto desde el historial) se puede volver hacia hoy.
+    const off = step < 0 ? target < addMonths(current, -12) : target > addMonths(current, 3);
     return (
       <Pressable
         accessibilityRole="button"

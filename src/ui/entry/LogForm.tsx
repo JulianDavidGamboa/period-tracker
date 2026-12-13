@@ -11,9 +11,11 @@ import {
   type DailyEntry,
   type Symptom,
 } from '@/domain/entry';
+import { useSettings } from '@/store/settings';
 import { useTheme } from '@/theme/useTheme';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
+import { Mascot } from '@/ui/mascot';
 import { Body, ErrorText } from '@/ui/text';
 import { TextField } from '@/ui/TextField';
 
@@ -45,6 +47,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 export function LogForm({ initial, saving, onSave }: Props) {
+  const mascot = useSettings((s) => s.mascot);
   const [entry, setEntry] = useState(initial);
   const [weight, setWeight] = useState(() => shown(initial.weight));
   const [temperature, setTemperature] = useState(() => shown(initial.temperature));
@@ -89,7 +92,12 @@ export function LogForm({ initial, saving, onSave }: Props) {
         <Chips options={symptomLabels} selected={entry.symptoms} onPress={toggle} />
       </Section>
       <Section title="Ánimo">
-        <Chips options={moodLabels} selected={only(entry.mood)} onPress={(v) => pick('mood', v)} />
+        <Chips
+          options={moodLabels}
+          selected={only(entry.mood)}
+          onPress={(v) => pick('mood', v)}
+          icon={(mood) => <Mascot kind={mascot} mood={mood} size={44} />}
+        />
       </Section>
       <Section title="Energía">
         <Chips

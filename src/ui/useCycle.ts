@@ -2,13 +2,15 @@ import { useMemo } from 'react';
 
 import { useEntries, useSession } from '@/data';
 import { buildModel } from '@/domain/cycle';
-import { todayIso } from '@/domain/dates';
+
+import { useToday } from './useToday';
 
 /** Registros de ella, el modelo de su ciclo y el día de hoy. */
 export function useCycle() {
   const session = useSession();
   const userId = session.status === 'signedIn' ? session.userId : null;
   const query = useEntries(userId);
+  const today = useToday();
 
   const model = useMemo(
     () =>
@@ -18,5 +20,5 @@ export function useCycle() {
     [query.data],
   );
 
-  return { userId, query, entries: query.data, model, today: todayIso(new Date()) };
+  return { userId, query, entries: query.data, model, today };
 }

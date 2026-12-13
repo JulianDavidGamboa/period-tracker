@@ -252,6 +252,10 @@ export function useRecoverKeys() {
       }
       await storeMasterKey(userId, masterKey);
     },
-    onSuccess: (_data, { userId }) => queryClient.setQueryData(queryKey(userId), 'ready'),
+    onSuccess: (_data, { userId }) => {
+      // Lo que hubiera en memoria puede ser de la llave anterior.
+      queryClient.removeQueries({ queryKey: ['entries'] });
+      queryClient.setQueryData(queryKey(userId), 'ready');
+    },
   });
 }

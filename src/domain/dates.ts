@@ -21,6 +21,13 @@ const pad = (value: number) => String(value).padStart(2, '0');
 const utc = (date: string) => new Date(`${date}T00:00:00Z`);
 const monthName = (date: string) => months[utc(date).getUTCMonth()]!;
 
+/** AAAA-MM-DD de un día que existe. */
+export function isDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = utc(value);
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
+}
+
 export const todayIso = (now: Date) =>
   `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 

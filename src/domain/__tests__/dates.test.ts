@@ -1,4 +1,4 @@
-import { addMonths, longDate, monthGrid, monthTitle, shortDate, todayIso } from '../dates';
+import { addMonths, isDate, longDate, monthGrid, monthTitle, shortDate, todayIso } from '../dates';
 
 describe('fechas', () => {
   it('toma el día local', () => {
@@ -22,5 +22,14 @@ describe('fechas', () => {
     expect(longDate('2026-12-12')).toBe('Sábado 12 de diciembre');
     expect(shortDate('2026-12-01')).toBe('1 dic');
     expect(monthTitle('2026-12')).toBe('Diciembre 2026');
+  });
+});
+
+describe('isDate', () => {
+  it('solo acepta fechas que existen', () => {
+    expect(isDate('2026-12-12')).toBe(true);
+    for (const bad of ['2026-00-10', '2026-02-30', '2026-13-01', 'hoy', '2026-1-1']) {
+      expect(isDate(bad)).toBe(false);
+    }
   });
 });

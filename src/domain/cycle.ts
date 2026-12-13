@@ -12,6 +12,8 @@ export type Cycle = {
 
 export type CycleModel = {
   cycles: Cycle[];
+  /** Días anotados con sangrado. */
+  bleeding: Set<string>;
   lastStart: string;
   cycleLength: number;
   periodLength: number;
@@ -72,6 +74,7 @@ export function buildModel(days: FlowDay[]): CycleModel | null {
 
   return {
     cycles,
+    bleeding: new Set(bleeding),
     lastStart: last.start,
     cycleLength: average(
       recent.map((c) => c.length!),
@@ -106,7 +109,7 @@ export function dayInfo(model: CycleModel, date: string, today: string): DayInfo
 
   let cycleDay = daysBetween(cycle.start, date) + 1;
   let periodLength = cycle.periodLength;
-  let predicted = false;
+  let due = false;
 
   if (cycle.length === null) {
     // El periodo recién empezado se completa con la duración habitual.
@@ -114,19 +117,20 @@ export function dayInfo(model: CycleModel, date: string, today: string): DayInfo
     const nextStart = addDays(cycle.start, model.cycleLength);
     // Si va atrasado, el próximo periodo se espera desde hoy, no en el pasado.
     const expected = nextStart < today ? today : nextStart;
-    if (date >= expected) {
+    if (date > today && date >= expected) {
       cycleDay = (daysBetween(expected, date) % model.cycleLength) + 1;
       periodLength = model.periodLength;
-      predicted = true;
     }
+    // Hoy no empieza un ciclo sin sangrado anotado: se sigue contando el atraso.
+    due = date === today && date >= nextStart;
   }
 
-  const inPeriod = cycleDay <= periodLength;
   const late = cycleDay > model.cycleLength;
+  const expectedPeriod = due || (cycleDay <= periodLength && date >= today);
   return {
     cycleDay,
     phase: phaseOf(model, cycleDay, periodLength),
-    period: inPeriod ? (predicted || date > today ? 'predicted' : 'registered') : null,
+    period: model.bleeding.has(date) ? 'registered' : expectedPeriod ? 'predicted' : null,
     fertile: !late && isFertile(model, cycleDay),
     ovulation: !late && cycleDay === ovulationDay(model),
   };

@@ -127,3 +127,29 @@ describe('topSymptom', () => {
     expect(topSymptom(days, '2026-11-01', '2026-11-30')).toBeNull();
   });
 });
+
+describe('periodo atrasado y días sin anotar', () => {
+  it('hoy sigue contando el atraso, no salta al día 1', () => {
+    const model = buildModel(period('2026-11-01'))!;
+    expect(dayInfo(model, '2026-12-10', '2026-12-10')).toMatchObject({
+      cycleDay: 40,
+      phase: 'lutea',
+      period: 'predicted',
+      fertile: false,
+    });
+    expect(dayInfo(model, '2026-12-11', '2026-12-10')).toMatchObject({
+      cycleDay: 2,
+      period: 'predicted',
+    });
+  });
+
+  it('solo da por registrados los días anotados', () => {
+    const model = buildModel([{ date: '2026-12-01', flow: 'medio' }])!;
+    expect(dayInfo(model, '2026-12-01', '2026-12-04').period).toBe('registered');
+    expect(dayInfo(model, '2026-12-02', '2026-12-04')).toMatchObject({
+      phase: 'menstrual',
+      period: null,
+    });
+    expect(dayInfo(model, '2026-12-05', '2026-12-04').period).toBe('predicted');
+  });
+});

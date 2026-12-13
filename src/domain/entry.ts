@@ -1,5 +1,6 @@
 /** El registro de un día. Las claves se guardan cifradas; las etiquetas son lo que se ve. */
 import type { Flow } from './cycle';
+import { isDate } from './dates';
 
 export const flowLabels: Record<Flow, string> = {
   manchado: 'Manchado',
@@ -66,7 +67,7 @@ const isKey = <T extends object>(labels: T, value: unknown): value is keyof T =>
 export function parseEntry(value: unknown): DailyEntry | null {
   if (typeof value !== 'object' || value === null) return null;
   const raw = value as Record<string, unknown>;
-  if (typeof raw.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(raw.date)) return null;
+  if (typeof raw.date !== 'string' || !isDate(raw.date)) return null;
 
   const symptoms = Array.isArray(raw.symptoms) ? raw.symptoms : [];
   const entry: DailyEntry = {

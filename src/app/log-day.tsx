@@ -1,6 +1,6 @@
 import { Redirect, useLocalSearchParams } from 'expo-router';
 
-import { longDate, todayIso } from '@/domain/dates';
+import { isDate, longDate, todayIso } from '@/domain/dates';
 import { EntryEditor } from '@/ui/entry/EntryEditor';
 import { Screen } from '@/ui/Screen';
 import { Title } from '@/ui/text';
@@ -9,7 +9,7 @@ import { Title } from '@/ui/text';
 export default function LogDay() {
   const { date } = useLocalSearchParams<{ date: string }>();
   // Solo fechas reales que ya llegaron.
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date ?? '') || date > todayIso(new Date())) {
+  if (!date || !isDate(date) || date > todayIso(new Date())) {
     return <Redirect href="/calendar" />;
   }
 
