@@ -15,6 +15,7 @@ entrega `ask-on-risk`, pruebas con `pnpm test`, cierre con `pnpm check`.
 - S4. Calendario y popup del día, según "Calendario e historial".
 - S5. Historial de los últimos 6 ciclos, con "Ciclo promedio" y "Periodo promedio".
 - S6. Inicio según "Inicio".
+- S7. Los días pasados se pueden registrar y editar desde el calendario.
 
 Supuestos para ciclos reales (no están en el diseño):
 
@@ -26,12 +27,14 @@ Supuestos para ciclos reales (no están en el diseño):
 
 ## Tasks
 
-- T1. Reglas de ciclo y predicción (S3, S5). Inline. Hecha (RED y GREEN, 12 pruebas).
-- T2. Tabla, RLS y acceso cifrado (S2). Inline. Pendiente.
-- T3. Pantalla de registro (S1). Inline. Pendiente.
-- T4. Calendario e historial (S4, S5). Inline. Pendiente.
-- T5. Inicio (S6). Inline. Pendiente.
+- T1. Reglas de ciclo y predicción (S3, S5). Inline. Hecha (`4b5d226`, RED y GREEN).
+- T2. Tabla, RLS y acceso cifrado (S2). Inline. Hecha (`8af3947`, RLS en rojo y en verde).
+- T3. Pantalla de registro (S1, S7). Inline. Hecha.
+- T4. Calendario e historial (S4, S5, S7). Inline. Hecha.
+- T5. Inicio (S6). Inline. Hecha.
 
 ## Log
 
 - L1. Usuario (2026-12-12): "Sigue con la siguiente fase"
+- L2. Usuario, sobre agregar registro de días pasados: "Si"
+- L3. Sin probar en teléfono ni contra Supabase. Falta aplicar la migración de registros.

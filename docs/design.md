@@ -131,6 +131,8 @@ y confirmación de la frase de recuperación (ver arquitectura).
   - Con registro: carita del ánimo y filas Ánimo, Energía, Flujo, Síntomas, Peso y Nota (si hay).
   - Sin registro: "Este día aún no llega. Se espera el periodo." / "No hay registro para este día."
   - Si es hoy: botón **Editar registro de hoy** → Registro.
+  - Si es un día pasado: botón **Agregar registro** o **Editar registro**. Así se anota el último
+    periodo al empezar y se corrigen olvidos.
 - **Historial de ciclos:** últimos 6 ciclos con rango de fechas, duración, barra (parte de
   periodo en `primary`, resto en `soft`) y una nota corta; tocar uno salta al mes en el
   calendario. Resumen: **Ciclo promedio** y **Periodo promedio**.

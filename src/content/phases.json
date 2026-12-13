@@ -1,0 +1,18 @@
+{
+  "menstrual": {
+    "name": "Menstrual",
+    "mine": "Tu cuerpo se está renovando. Descansa, toma mucha agua y date calorcito en el vientre si hay cólicos."
+  },
+  "folicular": {
+    "name": "Folicular",
+    "mine": "Tu energía va subiendo. Buen momento para empezar algo nuevo o moverte un poco más."
+  },
+  "ovulacion": {
+    "name": "Ovulación",
+    "mine": "Te sientes con más energía y más sociable. Estás en tu ventana fértil, tenlo presente."
+  },
+  "lutea": {
+    "name": "Lútea",
+    "mine": "Puede que te sientas más sensible o con antojos. Sé amable contigo y baja el ritmo si lo necesitas."
+  }
+}
