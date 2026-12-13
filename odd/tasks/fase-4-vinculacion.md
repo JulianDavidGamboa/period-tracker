@@ -54,3 +54,5 @@ Supuestos (no pedidos, revisables):
   en `share_prefs`, cifrados; cierra lo abierto en L3). Aprobado con 6 advertencias sin
   bloquear en `src/data/pairing.ts`, su prueba, `usePublishShared.ts` y `partner.tsx`.
   Pendiente: probar en dos teléfonos.
+- L5 (2026-12-13): sobre el día del ciclo con los días apagados: "Dejalo como dice el diseno". Se
+  comparte siempre junto con la fase (docs/design.md, "Día N de su ciclo"). Cierra S4.
