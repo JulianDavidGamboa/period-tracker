@@ -165,6 +165,37 @@ call public.expect_rows($q$select 1 where public.redeem_pair_invite('LUNA-KEYS')
 update public.profiles set public_key = repeat('e', 43);
 call public.expect_rows('select * from public.couples', 0);
 
+-- Lo que comparte: solo ella lo lee y lo cambia.
+reset role;
+delete from public.pair_attempts;
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+select public.create_pair_invite('LUNA-PREF');
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+call public.expect_rows($q$select 1 where public.redeem_pair_invite('LUNA-PREF') = 'ok'$q$, 1);
+call public.expect_error(
+  $q$insert into public.share_prefs (couple_id, payload) select id, 'x' from public.couples$q$);
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+insert into public.share_prefs (couple_id, payload) select id, 'v1.p' from public.couples;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+call public.expect_rows('select * from public.share_prefs', 0);
+call public.expect_rows('delete from public.couples', 1);
+
+-- Crear un código ajeno no delata que existe, y todo canje cuenta como intento.
+reset role;
+delete from public.pair_attempts;
+insert into auth.users values ('00000000-0000-0000-0000-00000000000d');
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000d';
+select public.save_key_material('v1.de-d', '{}', repeat('f', 43), 'ella', false, null);
+select public.create_pair_invite('LUNA-SAME');
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+select public.create_pair_invite('LUNA-SAME');
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+call public.expect_rows($q$select 1 where public.redeem_pair_invite('LUNA-SAME') = 'invalid'$q$, 1);
+reset role;
+call public.expect_rows('select * from public.pair_attempts', 1);
+
 set role anon;
 set request.jwt.claim.sub = '';
 call public.expect_error('select * from public.couples');

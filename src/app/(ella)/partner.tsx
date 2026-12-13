@@ -60,7 +60,7 @@ export default function Partner() {
           <Card style={{ alignItems: 'center' }}>
             <Body style={{ color: colors.deep }}>Vinculada con tu pareja</Body>
           </Card>
-          <ShareControls coupleId={linked.id} />
+          <ShareControls userId={userId!} coupleId={linked.id} />
           <ErrorText error={publishErrors.at(-1) ?? null} />
           <Button
             label="Desvincular"

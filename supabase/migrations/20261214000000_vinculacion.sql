@@ -12,7 +12,8 @@ create table public.couples (
 -- Solo las funciones de abajo tocan estas dos tablas.
 create table public.pair_invites (
   ella_id uuid primary key references auth.users (id) on delete cascade,
-  code_hash text not null unique,
+  -- Sin unique: un código repetido no puede delatarse al crearlo.
+  code_hash text not null,
   expires_at timestamptz not null
 );
 
@@ -97,7 +98,7 @@ security definer
 set search_path = ''
 as $$
 declare
-  inviter uuid;
+  inviters uuid[];
 begin
   if not exists (select 1 from public.profiles where id = auth.uid() and role = 'pareja') then
     return 'role';
@@ -112,18 +113,18 @@ begin
     return 'taken';
   end if;
 
-  delete from public.pair_invites
-    where code_hash = encode(sha256(convert_to(p_code, 'UTF8')), 'hex') and expires_at > now()
-    returning ella_id into inviter;
-  if inviter is null then
-    insert into public.pair_attempts (user_id) values (auth.uid());
-    return 'invalid';
-  end if;
-  if exists (select 1 from public.couples where ella_id = inviter) then
+  -- Cuenta también los aciertos: si no, probar códigos saldría gratis.
+  insert into public.pair_attempts (user_id) values (auth.uid());
+  select array_agg(ella_id) into inviters from public.pair_invites
+    where code_hash = encode(sha256(convert_to(p_code, 'UTF8')), 'hex') and expires_at > now();
+  -- Con dos invitaciones iguales no se sabe de quién es: ella genera otra.
+  if coalesce(cardinality(inviters), 0) <> 1
+    or exists (select 1 from public.couples where ella_id = inviters[1]) then
     return 'invalid';
   end if;
 
-  insert into public.couples (ella_id, pareja_id) values (inviter, auth.uid());
+  delete from public.pair_invites where ella_id = inviters[1];
+  insert into public.couples (ella_id, pareja_id) values (inviters[1], auth.uid());
   return 'ok';
 end;
 $$;
@@ -169,3 +170,17 @@ revoke execute on function
 grant execute on function
   public.create_pair_invite(text), public.redeem_pair_invite(text), public.my_couple()
   to authenticated;
+
+-- Lo que ella comparte, cifrado con su llave: igual en todos sus teléfonos.
+create table public.share_prefs (
+  couple_id uuid primary key references public.couples (id) on delete cascade,
+  payload text not null check (length(payload) <= 512)
+);
+alter table public.share_prefs enable row level security;
+revoke all on public.share_prefs from anon, authenticated;
+grant select, insert, update on public.share_prefs to authenticated;
+create policy "share_prefs: solo ella" on public.share_prefs
+  for all to authenticated
+  using (exists (
+    select 1 from public.couples c
+    where c.id = couple_id and c.ella_id = (select auth.uid())));

@@ -1,11 +1,11 @@
 import { Switch, View } from 'react-native';
 
+import { useSetShare, useSharePrefs } from '@/data';
 import { SHARE_NOTHING, type SharePrefs } from '@/domain/shared';
-import { useSettings } from '@/store/settings';
 import { useTheme } from '@/theme/useTheme';
 
 import { Card } from '../Card';
-import { Body } from '../text';
+import { Body, ErrorText } from '../text';
 
 const options: { key: keyof SharePrefs; label: string; description: string }[] = [
   { key: 'days', label: 'Días para tu periodo', description: 'Cuándo empieza el próximo' },
@@ -13,10 +13,10 @@ const options: { key: keyof SharePrefs; label: string; description: string }[] =
   { key: 'symptoms', label: 'Síntomas', description: 'Cólicos, dolor de cabeza…' },
 ];
 
-export function ShareControls({ coupleId }: { coupleId: string }) {
-  const sharing = useSettings((s) => s.sharing);
-  const toggle = useSettings((s) => s.toggleShare);
-  const prefs = sharing?.coupleId === coupleId ? sharing.prefs : SHARE_NOTHING;
+export function ShareControls({ userId, coupleId }: { userId: string; coupleId: string }) {
+  const query = useSharePrefs(userId, coupleId);
+  const set = useSetShare(userId, coupleId);
+  const prefs = query.data ?? SHARE_NOTHING;
 
   return (
     <Card>
@@ -28,9 +28,11 @@ export function ShareControls({ coupleId }: { coupleId: string }) {
           label={label}
           description={description}
           on={prefs[key]}
-          onToggle={() => toggle(coupleId, key)}
+          locked={!query.data || set.isPending}
+          onToggle={() => set.mutate({ [key]: !prefs[key] })}
         />
       ))}
+      <ErrorText error={set.error ?? query.error} />
     </Card>
   );
 }

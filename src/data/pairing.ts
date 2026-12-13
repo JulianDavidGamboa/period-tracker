@@ -9,12 +9,13 @@ import {
   deriveKeys,
   fingerprint,
   generateCode,
+  openJson,
   pairKey,
   sealJson,
   verificationDigits,
 } from '@/crypto';
 import { qrPayload } from '@/domain/pairing';
-import type { SharedStatus } from '@/domain/shared';
+import { SHARE_NOTHING, type SharedStatus, type SharePrefs } from '@/domain/shared';
 
 import { readMasterKey } from './keys';
 import { getSupabase } from './supabase';
@@ -94,20 +95,12 @@ export function useCreateInvite(userId: string | null) {
     mutationFn: async () => {
       if (!userId) throw new Error(OFFLINE);
       const { publicKey } = await requireKeys(userId);
-      for (let attempt = 0; attempt < 3; attempt++) {
-        const code = generateCode();
-        const { error } = await getSupabase()
-          .rpc('create_pair_invite', { p_code: code })
-          .abortSignal(timeout());
-        // Otra persona tiene ahora mismo ese código: se prueba con otro.
-        if (error?.code === '23505') continue;
-        if (error) throw new Error('No pudimos crear el código. Inténtalo de nuevo.');
-        return {
-          code,
-          qr: qrPayload(code, fingerprint(publicKey)),
-        };
-      }
-      throw new Error('No pudimos crear el código. Inténtalo de nuevo.');
+      const code = generateCode();
+      const { error } = await getSupabase()
+        .rpc('create_pair_invite', { p_code: code })
+        .abortSignal(timeout());
+      if (error) throw new Error('No pudimos crear el código. Inténtalo de nuevo.');
+      return { code, qr: qrPayload(code, fingerprint(publicKey)) };
     },
   });
 }
@@ -171,6 +164,55 @@ export function useUnlink(userId: string | null) {
   });
 }
 
+const prefsContext = (coupleId: string) => `luna/v1/share:${coupleId}`;
+const prefsKey = (userId: string | null, coupleId: string | undefined) => [
+  ...coupleKey,
+  'share',
+  userId,
+  coupleId,
+];
+
+/** Se guarda en el servidor para que todos sus teléfonos respeten lo mismo. */
+async function readPrefs(userId: string, coupleId: string): Promise<SharePrefs> {
+  const { data, error } = await getSupabase()
+    .from('share_prefs')
+    .select('payload')
+    .eq('couple_id', coupleId)
+    .abortSignal(timeout())
+    .maybeSingle();
+  if (error) throw new Error('No pudimos revisar qué compartes. Revisa tu internet.');
+  if (!data) return SHARE_NOTHING;
+  const { dataKey } = await requireKeys(userId);
+  return openJson(dataKey, data.payload, prefsContext(coupleId)) as SharePrefs;
+}
+
+export function useSharePrefs(userId: string | null, coupleId: string | undefined) {
+  return useQuery({
+    queryKey: prefsKey(userId, coupleId),
+    queryFn: () => readPrefs(userId as string, coupleId as string),
+    enabled: userId !== null && coupleId !== undefined,
+    refetchInterval: 10_000,
+  });
+}
+
+export function useSetShare(userId: string | null, coupleId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    scope: { id: 'share' },
+    mutationFn: async (change: Partial<SharePrefs>) => {
+      if (!userId) throw new Error(OFFLINE);
+      const prefs = { ...(await readPrefs(userId, coupleId)), ...change };
+      const { dataKey } = await requireKeys(userId);
+      const { error } = await getSupabase()
+        .from('share_prefs')
+        .upsert({ couple_id: coupleId, payload: sealJson(dataKey, prefs, prefsContext(coupleId)) })
+        .abortSignal(timeout());
+      if (error) throw new Error('No pudimos guardar el cambio. Inténtalo de nuevo.');
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: prefsKey(userId, coupleId) }),
+  });
+}
+
 /** Publica el estado compartido. */
 export function usePublishStatus() {
   return useMutation({
@@ -181,9 +223,11 @@ export function usePublishStatus() {
     mutationFn: async (input: {
       userId: string;
       couple: Pick<Couple, 'id' | 'partnerKey'>;
-      status: SharedStatus;
+      build: (prefs: SharePrefs) => SharedStatus;
     }) => {
-      const { userId, couple, status } = input;
+      const { userId, couple, build } = input;
+      // Se leen al publicar: otro teléfono pudo apagar algo hace un momento.
+      const status = build(await readPrefs(userId, couple.id));
       const key = pairKey(await requireKeys(userId), couple.partnerKey);
       const { error } = await getSupabase()
         .from('shared_status')

@@ -1,9 +1,8 @@
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
 
-import { useCouple, usePublishStatus } from '@/data';
-import { sharedStatus, SHARE_NOTHING } from '@/domain/shared';
-import { useSettings } from '@/store/settings';
+import { useCouple, usePublishStatus, useSharePrefs } from '@/data';
+import { sharedStatus } from '@/domain/shared';
 
 import { useCycle } from './useCycle';
 
@@ -11,23 +10,19 @@ import { useCycle } from './useCycle';
 export function usePublishShared() {
   const { userId, entries, model, today } = useCycle();
   const couple = useCouple(userId).data;
-  const sharing = useSettings((s) => s.sharing);
+  const coupleId = couple?.confirmed ? couple.id : undefined;
+  const partnerKey = couple?.partnerKey;
+  const prefs = useSharePrefs(userId, coupleId).data;
   const { mutate } = usePublishStatus();
 
-  // Sin los registros cargados se publicaría un estado vacío.
-  const ready = userId && couple?.confirmed && entries;
-  const prefs = couple && sharing?.coupleId === couple.id ? sharing.prefs : SHARE_NOTHING;
-  const status = ready ? JSON.stringify(sharedStatus(model, entries[today], today, prefs)) : null;
-  const coupleId = couple?.id;
-  const partnerKey = couple?.partnerKey;
-
   useEffect(() => {
-    if (!status || !userId || !coupleId || !partnerKey) return;
+    // Sin los registros cargados se publicaría un estado vacío.
+    if (!userId || !coupleId || !partnerKey || !entries || !prefs) return;
     const publish = () =>
       mutate({
         userId,
         couple: { id: coupleId, partnerKey },
-        status: JSON.parse(status),
+        build: (current) => sharedStatus(model, entries[today], today, current),
       });
     publish();
     // Si se quedó sin red, se reintenta al volver a la app.
@@ -35,5 +30,5 @@ export function usePublishShared() {
       if (state === 'active') publish();
     });
     return () => subscription.remove();
-  }, [status, userId, coupleId, partnerKey, mutate]);
+  }, [userId, coupleId, partnerKey, entries, model, today, prefs, mutate]);
 }
