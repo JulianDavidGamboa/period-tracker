@@ -139,6 +139,7 @@ export function useSignOut() {
     onSuccess: () => {
       queryClient.removeQueries({ queryKey: ['keys'] });
       queryClient.removeQueries({ queryKey: ['entries'] });
+      queryClient.removeQueries({ queryKey: ['couple'] });
     },
     mutationFn: async () => {
       const { error } = await getSupabase().auth.signOut({ scope: 'local' });

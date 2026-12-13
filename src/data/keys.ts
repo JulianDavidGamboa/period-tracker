@@ -212,6 +212,7 @@ export function useSaveKeys() {
     },
     onSuccess: (_data, { userId }) => {
       queryClient.removeQueries({ queryKey: ['entries'] });
+      queryClient.removeQueries({ queryKey: ['couple'] });
       queryClient.setQueryData(queryKey(userId), 'ready');
     },
   });
@@ -255,6 +256,7 @@ export function useRecoverKeys() {
     onSuccess: (_data, { userId }) => {
       // Lo que hubiera en memoria puede ser de la llave anterior.
       queryClient.removeQueries({ queryKey: ['entries'] });
+      queryClient.removeQueries({ queryKey: ['couple'] });
       queryClient.setQueryData(queryKey(userId), 'ready');
     },
   });

@@ -3,6 +3,7 @@ import Svg, { Path } from 'react-native-svg';
 
 import { useTheme } from '@/theme/useTheme';
 import { floatingBar, useFloatingBar } from '@/ui/floatingBar';
+import { usePublishShared } from '@/ui/usePublishShared';
 
 const tabs = [
   { name: 'home', title: 'Inicio', icon: 'M4 11 L12 4 L20 11 V20 H4 Z' },
@@ -23,6 +24,7 @@ const tabs = [
 export default function EllaTabs() {
   const { colors, fonts, radius } = useTheme();
   const bar = useFloatingBar();
+  usePublishShared();
 
   return (
     <Tabs
