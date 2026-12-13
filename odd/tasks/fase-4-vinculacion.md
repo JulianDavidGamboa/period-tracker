@@ -34,8 +34,8 @@ Supuestos (no pedidos, revisables):
 
 ## Tasks
 
-- [ ] T1 (S1, S3, S4) Dominio y cifrado: código, QR, llave de pareja, dígitos, estado compartido. Inline.
-- [ ] T2 (S1, S2, S6) Migración y pruebas RLS. Inline.
+- [x] T1 (S1, S3, S4) Dominio y cifrado: código, QR, llave de pareja, dígitos, estado compartido. Inline. RED→GREEN, 69 pruebas.
+- [x] T2 (S1, S2, S6) Migración y pruebas RLS. Inline. `rls.sh`: todo correcto.
 - [ ] T3 (S1-S6) Capa de datos. Inline.
 - [ ] T4 (S1, S2, S5, S6) Pantallas y dependencias (cámara, QR). Inline.
 - [ ] T5 Documentos, verificación independiente y review. Inline + verificador.
