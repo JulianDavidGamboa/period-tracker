@@ -8,3 +8,4 @@ export { open, openJson, seal, sealJson } from './envelope';
 export { CryptoError, type CryptoErrorCode } from './errors';
 export { deriveKeys, generateMasterKey, type DerivedKeys } from './keys';
 export { generatePhrase, parsePhrase, PHRASE_LENGTH, plainWord } from './phrase';
+export { fingerprint, generateCode, pairKey, verificationDigits } from './pairing';
