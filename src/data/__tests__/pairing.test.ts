@@ -46,4 +46,8 @@ test('él descifra con la llave de pareja lo que publicó ella', async () => {
   const key = pairKey(ella, deriveKeys(new Uint8Array(32).fill(1)).publicKey);
   mockShared = { payload: sealJson(key, status, 'luna/v1/shared:vinculo') };
   expect(await fetchSharedStatus('el', couple)).toEqual(status);
+
+  // Algo que se descifra pero no se entiende no es lo mismo que no haber publicado.
+  mockShared = { payload: sealJson(key, { phase: 'lutea' }, 'luna/v1/shared:vinculo') };
+  await expect(fetchSharedStatus('el', couple)).rejects.toThrow('No pudimos leer');
 });

@@ -263,7 +263,9 @@ export async function fetchSharedStatus(
   if (error) throw new Error('No pudimos revisar cómo está ella. Revisa tu internet.');
   if (!data) return null;
   const key = pairKey(await requireKeys(userId), couple.partnerKey);
-  return parseSharedStatus(openJson(key, data.payload, sharedContext(couple.id)));
+  const status = parseSharedStatus(openJson(key, data.payload, sharedContext(couple.id)));
+  if (!status) throw new Error('No pudimos leer lo que ella compartió. Actualicen la app.');
+  return status;
 }
 
 /** Lo que ella comparte. Realtime avisa de los cambios; el intervalo cubre los avisos perdidos. */

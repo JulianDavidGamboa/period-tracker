@@ -97,3 +97,13 @@ test('un estado de otro día no muestra días, ánimo ni síntomas', () => {
     line: 'Última actualización: Jueves 10 de diciembre',
   });
 });
+
+test('cada permiso solo agrega su campo', () => {
+  for (const key of ['days', 'mood', 'symptoms'] as const) {
+    const prefs = { ...SHARE_NOTHING, [key]: true };
+    const status = sharedStatus(model, entry, '2026-12-10', prefs, 'pez');
+    expect('daysToPeriod' in status).toBe(key === 'days');
+    expect('mood' in status).toBe(key === 'mood');
+    expect('symptoms' in status).toBe(key === 'symptoms');
+  }
+});
