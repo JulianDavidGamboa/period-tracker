@@ -45,7 +45,7 @@ export function sharedStatus(
       .filter((e) => e.mood && e.date <= today)
       .sort((a, b) => b.date.localeCompare(a.date))[0];
     if (last?.mood) {
-      status.lastMood = { mood: last.mood, at: last.moodAt ?? `${last.date}T12:00:00.000Z` };
+      status.lastMood = { mood: last.mood, at: last.moodAt ?? `${last.date}T00:00:00.000Z` };
     }
   }
   return status;

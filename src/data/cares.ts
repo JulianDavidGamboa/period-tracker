@@ -96,7 +96,7 @@ export function useCareAverage(coupleId: string | undefined) {
         .from('care_average')
         .select('average, accepted, ratedAt:rated_at')
         .eq('couple_id', coupleId as string)
-        .order('day', { ascending: false })
+        .order('rated_at', { ascending: false })
         .limit(1)
         .abortSignal(timeout())
         .maybeSingle();

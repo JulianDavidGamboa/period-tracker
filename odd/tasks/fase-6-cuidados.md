@@ -51,3 +51,6 @@ Pruebas: `pnpm check` (Jest) y `supabase/tests/run.sh` (Docker).
   nada, al dia siguiente ella acepta y como la cara estaba triste o enojada entonces al aceptar le
   cambia la cara." Reemplaza L2.
 - L6 (2026-12-14): a "¿gana lo más reciente?" respondió "Sí, hazlo así, que gane lo más reciente".
+- L7 (2026-12-14): verificador de a8954b2 sin bloqueos; corregidos el orden de la última
+  calificación (hora del servidor) y la hora de un ánimo sin registrar. Abierto: tras la primera
+  calificación ya no aparece "Esperando a que ella confirme tus cuidados".

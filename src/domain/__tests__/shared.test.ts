@@ -32,7 +32,7 @@ test('con todo activado nunca salen los campos privados', () => {
     mascot: 'pez',
     daysToPeriod: 19,
     mood: 'sensible',
-    lastMood: { mood: 'sensible', at: '2026-12-10T12:00:00.000Z' },
+    lastMood: { mood: 'sensible', at: '2026-12-10T00:00:00.000Z' },
     symptoms: ['colicos'],
   });
 });
