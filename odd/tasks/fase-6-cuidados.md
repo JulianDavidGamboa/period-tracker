@@ -54,3 +54,7 @@ Pruebas: `pnpm check` (Jest) y `supabase/tests/run.sh` (Docker).
 - L7 (2026-12-14): verificador de a8954b2 sin bloqueos; corregidos el orden de la última
   calificación (hora del servidor) y la hora de un ánimo sin registrar. Abierto: tras la primera
   calificación ya no aparece "Esperando a que ella confirme tus cuidados".
+- L8 (2026-12-14): review nativo aprobado sin bloqueos; corregida la cara con estados de la versión
+  anterior. Avisos abiertos: la migración y la app nueva van juntas; con el ánimo compartido se
+  envía el último registrado sin límite de antigüedad; sin pruebas del filtro y el orden en
+  `cares.ts`.
