@@ -176,7 +176,9 @@ misma pantalla; en la app son roles distintos).
   app." Botón **Escanear código QR**, campo "O escribe el código" (mayúsculas) y **Vincular**.
 - **Hoy ella está en Fase X**, línea "Día N de su periodo" / "Su periodo llega en N días" (solo
   si ella comparte días; si no, "Día N de su ciclo"), su ánimo y síntomas si los comparte, y su
-  mascota con la cara que corresponda.
+  mascota con la cara que corresponda. Si lo publicado no es de hoy (ella no ha abierto la
+  app), dice "Ella estaba en Fase X" y la fecha de la última actualización, sin días, ánimo ni
+  síntomas.
 - **Mimos de hoy / ¿Qué hiciste por ella hoy?** (multiselección): Le preparé algo rico, Bolsa
   de agua caliente, Masaje, La escuché, Plan tranquilo juntos, Ayudé en casa, Le llevé un
   detalle. **Enviar para que ella confirme**. Lista de enviados con estado: Por confirmar,

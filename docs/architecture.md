@@ -174,8 +174,9 @@ sequenceDiagram
   Con seis dígitos, un servidor malicioso podría fabricar llaves que coincidan probando muchas;
   la huella del QR lo impide para la llave de ella.
 - **Estado compartido:** cada vez que ella registra algo o cambia lo que comparte, su teléfono
-  recalcula la fase y publica el estado con la fase y solo los campos que ella activó. Supabase
-  Realtime avisa al teléfono de él para que lo actualice.
+  recalcula la fase y publica el estado con la fase, su mascota y solo los campos que ella
+  activó. Supabase Realtime avisa al teléfono de él para que lo actualice (y, por si se pierde
+  un aviso, él vuelve a preguntar cada 30 segundos).
 - **Cuidados:** al insertarse un cuidado, un webhook de la base de datos llama a una Edge
   Function que envía el push a ella. Cuando ella califica, una vista de Postgres recalcula el
   promedio y la mascota de él cambia de cara según los umbrales del diseño

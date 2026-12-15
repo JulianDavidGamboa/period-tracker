@@ -2,7 +2,14 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { TextInput } from 'react-native';
 
-import { useCouple, useRedeemInvite, useSession, useSignOut, useUnlink } from '@/data';
+import {
+  useCouple,
+  useRedeemInvite,
+  useSession,
+  useSharedStatus,
+  useSignOut,
+  useUnlink,
+} from '@/data';
 import { normalizeCode } from '@/domain/pairing';
 import { useTheme } from '@/theme/useTheme';
 import { Button } from '@/ui/Button';
@@ -10,9 +17,11 @@ import { Card } from '@/ui/Card';
 import { Loading } from '@/ui/Loading';
 import { confirmUnlink } from '@/ui/pairing/confirmUnlink';
 import { Digits } from '@/ui/pairing/Digits';
+import { PartnerStatus } from '@/ui/pairing/PartnerStatus';
 import { Scanner } from '@/ui/pairing/Scanner';
 import { Screen } from '@/ui/Screen';
 import { Body, ErrorText, Title } from '@/ui/text';
+import { useToday } from '@/ui/useToday';
 
 export default function Companion() {
   const { colors, fonts, fontSize, radius, spacing } = useTheme();
@@ -22,6 +31,8 @@ export default function Companion() {
   const couple = useCouple(userId, 10_000);
   const redeem = useRedeemInvite(userId);
   const unlink = useUnlink(userId);
+  const shared = useSharedStatus(userId, couple.data);
+  const today = useToday();
   const [text, setText] = useState('');
   const [scanning, setScanning] = useState(false);
   const code = normalizeCode(text);
@@ -83,11 +94,17 @@ export default function Companion() {
       )}
       {linked && (
         <>
-          <Card>
-            <Body>Ya están vinculados. Ella debe ver estos mismos seis dígitos:</Body>
-            <Digits>{linked.digits}</Digits>
-            <Body>Muy pronto verás aquí su fase y cómo acompañarla.</Body>
-          </Card>
+          {shared.data ? (
+            <PartnerStatus status={shared.data} today={today} />
+          ) : shared.data === null ? (
+            <Card>
+              <Body>Ya están vinculados. Ella debe ver estos mismos seis dígitos:</Body>
+              <Digits>{linked.digits}</Digits>
+              <Body>Cuando los confirme y abra su app, verás aquí su fase y cómo acompañarla.</Body>
+            </Card>
+          ) : (
+            <Loading error={shared.error} retry={() => void shared.refetch()} />
+          )}
           <Button
             label="Desvincular"
             variant="link"

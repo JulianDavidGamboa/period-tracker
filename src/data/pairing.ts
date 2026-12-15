@@ -4,6 +4,7 @@
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as SecureStore from 'expo-secure-store';
+import { useEffect } from 'react';
 
 import {
   deriveKeys,
@@ -15,7 +16,12 @@ import {
   verificationDigits,
 } from '@/crypto';
 import { qrPayload } from '@/domain/pairing';
-import { SHARE_NOTHING, type SharedStatus, type SharePrefs } from '@/domain/shared';
+import {
+  parseSharedStatus,
+  SHARE_NOTHING,
+  type SharedStatus,
+  type SharePrefs,
+} from '@/domain/shared';
 
 import { readMasterKey } from './keys';
 import { getSupabase } from './supabase';
@@ -164,6 +170,7 @@ export function useUnlink(userId: string | null) {
   });
 }
 
+const sharedContext = (coupleId: string) => `luna/v1/shared:${coupleId}`;
 const prefsContext = (coupleId: string) => `luna/v1/share:${coupleId}`;
 const prefsKey = (userId: string | null, coupleId: string | undefined) => [
   ...coupleKey,
@@ -233,11 +240,60 @@ export function usePublishStatus() {
         .from('shared_status')
         .upsert({
           couple_id: couple.id,
-          payload: sealJson(key, status, `luna/v1/shared:${couple.id}`),
+          payload: sealJson(key, status, sharedContext(couple.id)),
           updated_at: new Date().toISOString(),
         })
         .abortSignal(timeout());
       if (error) throw new Error('No pudimos actualizar lo que ve tu pareja.');
     },
+  });
+}
+
+/** null mientras ella no haya publicado nada. */
+export async function fetchSharedStatus(
+  userId: string,
+  couple: Pick<Couple, 'id' | 'partnerKey'>,
+): Promise<SharedStatus | null> {
+  const { data, error } = await getSupabase()
+    .from('shared_status')
+    .select('payload')
+    .eq('couple_id', couple.id)
+    .abortSignal(timeout())
+    .maybeSingle();
+  if (error) throw new Error('No pudimos revisar cómo está ella. Revisa tu internet.');
+  if (!data) return null;
+  const key = pairKey(await requireKeys(userId), couple.partnerKey);
+  return parseSharedStatus(openJson(key, data.payload, sharedContext(couple.id)));
+}
+
+/** Lo que ella comparte. Realtime avisa de los cambios; el intervalo cubre los avisos perdidos. */
+export function useSharedStatus(userId: string | null, couple: Couple | null | undefined) {
+  const queryClient = useQueryClient();
+  const coupleId = couple?.id;
+
+  useEffect(() => {
+    if (!coupleId) return;
+    const supabase = getSupabase();
+    const channel = supabase
+      .channel(`shared:${coupleId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'shared_status',
+          filter: `couple_id=eq.${coupleId}`,
+        },
+        () => void queryClient.invalidateQueries({ queryKey: [...coupleKey, 'shared'] }),
+      )
+      .subscribe();
+    return () => void supabase.removeChannel(channel);
+  }, [coupleId, queryClient]);
+
+  return useQuery({
+    queryKey: [...coupleKey, 'shared', userId, coupleId],
+    queryFn: () => fetchSharedStatus(userId as string, couple as Couple),
+    enabled: userId !== null && coupleId !== undefined,
+    refetchInterval: 30_000,
   });
 }
