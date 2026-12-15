@@ -72,7 +72,7 @@ const days = (count: number) => `${count} ${count === 1 ? 'día' : 'días'}`;
 
 function statusLine({ phase, cycleDay, daysToPeriod }: SharedStatus): string | null {
   if (daysToPeriod !== undefined) {
-    if (phase === 'menstrual') return `Día ${cycleDay} de su periodo`;
+    if (phase === 'menstrual') return cycleDay === null ? null : `Día ${cycleDay} de su periodo`;
     if (daysToPeriod < 0) return `Su periodo está atrasado ${days(-daysToPeriod)}`;
     return daysToPeriod === 0
       ? 'Su periodo llega hoy'

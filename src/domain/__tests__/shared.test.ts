@@ -107,3 +107,8 @@ test('cada permiso solo agrega su campo', () => {
     expect('symptoms' in status).toBe(key === 'symptoms');
   }
 });
+
+test('sin día del ciclo no se escribe "null"', () => {
+  const status = { date: '2026-12-10', phase: 'menstrual' as const, cycleDay: null };
+  expect(partnerView({ ...status, daysToPeriod: 26 }, '2026-12-10').line).toBeNull();
+});

@@ -96,14 +96,18 @@ export default function Companion() {
         <>
           {shared.data ? (
             <PartnerStatus status={shared.data} today={today} />
-          ) : shared.data === null ? (
-            <Card>
-              <Body>Ya están vinculados. Ella debe ver estos mismos seis dígitos:</Body>
-              <Digits>{linked.digits}</Digits>
-              <Body>Cuando los confirme y abra su app, verás aquí su fase y cómo acompañarla.</Body>
-            </Card>
           ) : (
-            <Loading error={shared.error} retry={() => void shared.refetch()} />
+            // Los dígitos no esperan a esta consulta: ella los necesita para confirmar.
+            <>
+              <Card>
+                <Body>Ya están vinculados. Ella debe ver estos mismos seis dígitos:</Body>
+                <Digits>{linked.digits}</Digits>
+                <Body>
+                  Cuando los confirme y abra su app, verás aquí su fase y cómo acompañarla.
+                </Body>
+              </Card>
+              <ErrorText error={shared.error} />
+            </>
           )}
           <Button
             label="Desvincular"
