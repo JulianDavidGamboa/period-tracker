@@ -131,6 +131,8 @@ y confirmación de la frase de recuperación (ver arquitectura).
   - Con registro: carita del ánimo y filas Ánimo, Energía, Flujo, Síntomas, Peso y Nota (si hay).
   - Sin registro: "Este día aún no llega. Se espera el periodo." / "No hay registro para este día."
   - Si es hoy: botón **Editar registro de hoy** → Registro.
+  - Si es un día pasado: botón **Agregar registro** o **Editar registro**. Así se anota el último
+    periodo al empezar y se corrigen olvidos.
 - **Historial de ciclos:** últimos 6 ciclos con rango de fechas, duración, barra (parte de
   periodo en `primary`, resto en `soft`) y una nota corta; tocar uno salta al mes en el
   calendario. Resumen: **Ciclo promedio** y **Periodo promedio**.
@@ -157,6 +159,9 @@ misma pantalla; en la app son roles distintos).
 
 - **Vinculación:** "Pídele a tu pareja que escanee este código desde su app", QR, "o comparte
   el código" **LUNA-XXXX**, estado "Esperando a tu pareja…" / "Vinculada con tu pareja".
+- **Confirmación:** al vincularse, ella ve los seis dígitos y elige **Coinciden** / **No
+  coinciden**. Los interruptores empiezan apagados en cada vínculo nuevo. **Desvincular** pide
+  confirmación y está en las dos apps.
 - **Qué puede ver tu pareja** (interruptores): Fase del ciclo (siempre, bloqueado: "así recibe
   recomendaciones"), Días para tu periodo, Estado de ánimo, Síntomas.
 - **Cuidados por calificar:** "Tu pareja dice que te cuidó" con cada cuidado, calificación de

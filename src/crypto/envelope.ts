@@ -39,5 +39,12 @@ export function sealJson(key: Uint8Array, value: unknown, context: string): stri
 }
 
 export function openJson(key: Uint8Array, sealed: string, context: string): unknown {
-  return JSON.parse(new TextDecoder().decode(open(key, sealed, context)));
+  return JSON.parse(fromUtf8(open(key, sealed, context)));
+}
+
+/** Sin TextDecoder, que no está garantizado en el motor del teléfono. */
+function fromUtf8(bytes: Uint8Array): string {
+  let encoded = '';
+  for (const byte of bytes) encoded += `%${byte.toString(16).padStart(2, '0')}`;
+  return decodeURIComponent(encoded);
 }

@@ -4,7 +4,7 @@ export type Stroke = { points: Point[]; closed: boolean };
 const STEPS = 12;
 
 /**
- * Lee el subconjunto de SVG que usan las mascotas (M, L, l, H, Q, C, a, Z) y lo convierte en
+ * Lee el subconjunto de SVG que usan las mascotas (M, L, l, H, V, Q, C, a, Z) y lo convierte en
  * listas de puntos. Los arcos solo se admiten con extremos a la misma altura.
  */
 export function parsePath(path: string): Stroke[] {
@@ -34,6 +34,7 @@ export function parsePath(path: string): Stroke[] {
     } else if (command === 'L') add(point());
     else if (command === 'l') add([last[0] + num(), last[1] + num()]);
     else if (command === 'H') add([num(), last[1]]);
+    else if (command === 'V') add([last[0], num()]);
     else if (command === 'Q') {
       const [from, control, to] = [last, point(), point()];
       curve((t) => mix(mix(from, control, t), mix(control, to, t), t));

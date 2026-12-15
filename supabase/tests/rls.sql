@@ -61,12 +61,148 @@ select public.save_key_material('v1.de-b', '{}', repeat('b', 43), 'pareja', true
 call public.expect_error(
   $q$update public.user_keys set user_id = '00000000-0000-0000-0000-00000000000a'$q$);
 
+-- Registros diarios: solo ella ve y cambia los suyos.
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+insert into public.cycle_entries (day_id, payload) values (repeat('d', 43), 'v1.dia-a');
+call public.expect_rows('select * from public.cycle_entries', 1);
+call public.expect_rows($q$update public.cycle_entries set payload = 'v1.dia-a2'$q$, 1);
+
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+call public.expect_rows('select * from public.cycle_entries', 0);
+call public.expect_rows($q$update public.cycle_entries set payload = 'robada'$q$, 0);
+call public.expect_rows('delete from public.cycle_entries', 0);
+call public.expect_error(
+  $q$insert into public.cycle_entries (user_id, day_id, payload)
+     values ('00000000-0000-0000-0000-00000000000a', repeat('e', 43), 'x')$q$);
+
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+call public.expect_rows($q$select * from public.cycle_entries where payload = 'v1.dia-a2'$q$, 1);
+call public.expect_rows('delete from public.cycle_entries', 1);
+
 set role anon;
 set request.jwt.claim.sub = '';
+call public.expect_error('select * from public.cycle_entries');
 call public.expect_error('select * from public.user_keys');
 call public.expect_error('select * from public.profiles');
 call public.expect_error(
   $q$select public.save_key_material('x', '{}', repeat('a', 43), 'ella', true, null)$q$);
+
+-- Vinculación. a es ella, b su pareja y c un extraño.
+reset role;
+insert into auth.users values ('00000000-0000-0000-0000-00000000000c');
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000c';
+select public.save_key_material('v1.de-c', '{}', repeat('c', 43), 'pareja', false, null);
+-- Solo ella invita.
+call public.expect_error($q$select public.create_pair_invite('LUNA-AAAA')$q$);
+
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+call public.expect_error($q$select public.create_pair_invite('1')$q$);
+select public.create_pair_invite('LUNA-7K3P');
+call public.expect_error('select * from public.pair_invites');
+call public.expect_error('select * from public.pair_attempts');
+call public.expect_error(
+  $q$insert into public.couples (ella_id, pareja_id)
+     values ('00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000c')$q$);
+-- Ella no puede canjear.
+call public.expect_rows($q$select 1 where public.redeem_pair_invite('LUNA-7K3P') = 'role'$q$, 1);
+
+-- Cinco fallos bloquean la cuenta, incluso con el código bueno.
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000c';
+select public.redeem_pair_invite('LUNA-ZZZZ') from generate_series(1, 5);
+call public.expect_rows($q$select 1 where public.redeem_pair_invite('LUNA-7K3P') = 'limit'$q$, 1);
+
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+call public.expect_rows($q$select 1 where public.redeem_pair_invite('LUNA-7K3P') = 'ok'$q$, 1);
+call public.expect_rows('select * from public.couples', 1);
+call public.expect_rows($q$select * from public.my_couple() where partner_key = repeat('d', 43)$q$, 1);
+-- La pareja no ve el perfil ni los registros de ella.
+call public.expect_rows('select * from public.profiles', 1);
+call public.expect_rows('select * from public.cycle_entries', 0);
+-- Ya vinculada, no puede canjear otro.
+call public.expect_rows($q$select 1 where public.redeem_pair_invite('LUNA-7K3P') = 'taken'$q$, 1);
+
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+call public.expect_rows($q$select * from public.my_couple() where partner_key = repeat('b', 43)$q$, 1);
+call public.expect_error($q$select public.create_pair_invite('LUNA-9XYZ')$q$);
+insert into public.shared_status (couple_id, payload)
+  select id, 'v1.estado' from public.couples;
+call public.expect_rows($q$update public.shared_status set payload = 'v1.estado2'$q$, 1);
+
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+call public.expect_rows($q$select * from public.shared_status where payload = 'v1.estado2'$q$, 1);
+call public.expect_rows($q$update public.shared_status set payload = 'falso'$q$, 0);
+call public.expect_error('delete from public.shared_status');
+
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000c';
+call public.expect_rows('select * from public.couples', 0);
+call public.expect_rows('select * from public.shared_status', 0);
+call public.expect_rows('select * from public.my_couple()', 0);
+call public.expect_rows('delete from public.couples', 0);
+
+-- Desvincular borra también lo compartido.
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+call public.expect_rows('delete from public.couples', 1);
+call public.expect_rows($q$select 1 where public.redeem_pair_invite('LUNA-7K3P') = 'invalid'$q$, 1);
+reset role;
+call public.expect_rows('select * from public.shared_status', 0);
+
+-- Un código vencido no sirve.
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+select public.create_pair_invite('LUNA-EXPR');
+reset role;
+update public.pair_invites set expires_at = now() - interval '1 second';
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+call public.expect_rows($q$select 1 where public.redeem_pair_invite('LUNA-EXPR') = 'invalid'$q$, 1);
+
+-- Cambiar de llave rompe el vínculo.
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+select public.create_pair_invite('LUNA-KEYS');
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+call public.expect_rows($q$select 1 where public.redeem_pair_invite('LUNA-KEYS') = 'ok'$q$, 1);
+update public.profiles set public_key = repeat('e', 43);
+call public.expect_rows('select * from public.couples', 0);
+
+-- Lo que comparte: solo ella lo lee y lo cambia.
+reset role;
+delete from public.pair_attempts;
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+select public.create_pair_invite('LUNA-PREF');
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+call public.expect_rows($q$select 1 where public.redeem_pair_invite('LUNA-PREF') = 'ok'$q$, 1);
+call public.expect_error(
+  $q$insert into public.share_prefs (couple_id, payload) select id, 'x' from public.couples$q$);
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+insert into public.share_prefs (couple_id, payload) select id, 'v1.p' from public.couples;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+call public.expect_rows('select * from public.share_prefs', 0);
+call public.expect_rows('delete from public.couples', 1);
+
+-- Crear un código ajeno no delata que existe, y todo canje cuenta como intento.
+reset role;
+delete from public.pair_attempts;
+insert into auth.users values ('00000000-0000-0000-0000-00000000000d');
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000d';
+select public.save_key_material('v1.de-d', '{}', repeat('f', 43), 'ella', false, null);
+select public.create_pair_invite('LUNA-SAME');
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+select public.create_pair_invite('LUNA-SAME');
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+call public.expect_rows($q$select 1 where public.redeem_pair_invite('LUNA-SAME') = 'invalid'$q$, 1);
+reset role;
+call public.expect_rows('select * from public.pair_attempts', 1);
+
+set role anon;
+set request.jwt.claim.sub = '';
+call public.expect_error('select * from public.couples');
+call public.expect_error('select * from public.shared_status');
+call public.expect_error($q$select public.create_pair_invite('LUNA-AAAA')$q$);
+call public.expect_error($q$select public.redeem_pair_invite('LUNA-AAAA')$q$);
+call public.expect_error('select * from public.my_couple()');
 
 reset role;
 call public.expect_rows($q$select * from public.user_keys where wrapped_key = 'v1.de-a2'$q$, 1);

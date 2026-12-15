@@ -4,5 +4,7 @@
  * y el cifrado E2E antes de enviar cualquier dato personal.
  */
 export * from './auth';
+export * from './entries';
 export * from './keys';
+export * from './pairing';
 export { isSupabaseConfigured } from './env';

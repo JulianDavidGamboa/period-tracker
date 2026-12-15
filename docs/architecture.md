@@ -73,23 +73,25 @@ Supabase solo guarda bloques cifrados y los datos mínimos para operar: quién e
 quién, el estado de cada cuidado y su calificación. Cada tabla tiene reglas por fila (RLS) que
 limitan quién puede leerla o escribirla, como segunda barrera además del cifrado.
 
-| Tabla           | Qué guarda                                                                                                                             | Qué queda en claro                                                      | Quién la lee                                            |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------- |
-| `profiles`      | Rol (ella o pareja), llave pública y bloque cifrado con nombre, edad y preferencias                                                    | Rol y llave pública                                                     | El dueño; la pareja vinculada lee solo la llave pública |
-| `user_keys`     | Llave privada envuelta con la frase de recuperación, sal y parámetros del derivador                                                    | Nada útil sin la frase                                                  | Solo el dueño                                           |
-| `cycle_entries` | Un registro por día: flujo, síntomas, ánimo, energía, notas, peso, temperatura, relaciones y anticonceptivo, todo en un bloque cifrado | Identificador opaco por día (HMAC de la fecha) y fecha de actualización | Solo ella                                               |
-| `couples`       | El vínculo entre ella y su pareja                                                                                                      | Los dos identificadores y el estado del vínculo                         | Los dos miembros                                        |
-| `pair_invites`  | Códigos LUNA-XXXX pendientes                                                                                                           | Hash del código, vencimiento y si ya se usó                             | Nadie directamente; solo la función de canje            |
-| `shared_status` | Lo que ella decidió compartir, cifrado para la llave de la pareja                                                                      | Fecha de actualización                                                  | Los dos miembros                                        |
-| `care_acts`     | Cada cuidado: descripción cifrada para los dos, estado y calificación                                                                  | Estado (pendiente, aceptado, rechazado) y calificación 1–5              | Los dos; la pareja crea, ella califica                  |
-| `push_tokens`   | Token de Expo Push de cada teléfono                                                                                                    | El token                                                                | Solo el dueño y las funciones del servidor              |
+| Tabla           | Qué guarda                                                                                                                             | Qué queda en claro                                                      | Quién la lee                                                    |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | --------------------------------------------------------------- |
+| `profiles`      | Rol (ella o pareja), llave pública y bloque cifrado con nombre, edad y preferencias                                                    | Rol y llave pública                                                     | El dueño; la pareja vinculada lee solo la llave pública         |
+| `user_keys`     | Llave privada envuelta con la frase de recuperación, sal y parámetros del derivador                                                    | Nada útil sin la frase                                                  | Solo el dueño                                                   |
+| `cycle_entries` | Un registro por día: flujo, síntomas, ánimo, energía, notas, peso, temperatura, relaciones y anticonceptivo, todo en un bloque cifrado | Identificador opaco por día (HMAC de la fecha) y fecha de actualización | Solo ella                                                       |
+| `couples`       | El vínculo entre ella y su pareja                                                                                                      | Los dos identificadores (al desvincular se borra la fila)               | Los dos miembros                                                |
+| `pair_invites`  | Códigos LUNA-XXXX pendientes                                                                                                           | Hash del código y vencimiento (se borra al usarse)                      | Nadie directamente; solo las funciones SQL de invitar y canjear |
+| `shared_status` | Lo que ella decidió compartir, cifrado para la llave de la pareja                                                                      | Fecha de actualización                                                  | Los dos miembros                                                |
+| `share_prefs`   | Qué eligió compartir ella, cifrado con su llave                                                                                        | Nada                                                                    | Solo ella                                                       |
+| `care_acts`     | Cada cuidado: descripción cifrada para los dos, estado y calificación                                                                  | Estado (pendiente, aceptado, rechazado) y calificación 1–5              | Los dos; la pareja crea, ella califica                          |
+| `push_tokens`   | Token de Expo Push de cada teléfono                                                                                                    | El token                                                                | Solo el dueño y las funciones del servidor                      |
 
 - La fecha de cada registro no se guarda en claro: el identificador por día es un HMAC de la
   fecha con una llave que solo existe en su teléfono. Un año de registros pesa poco, así que la
   app descarga todos los bloques, los descifra y calcula el calendario en el teléfono.
 - La calificación de los cuidados queda en claro para que una vista de Postgres calcule el
   promedio que define la cara de la mascota. Es un número de 1 a 5 sin datos de salud.
-- Las Edge Functions hacen solo tres cosas: canjear un código de vinculación, enviar
+- El código de vinculación se canjea con una función SQL (`redeem_pair_invite`), que limita los
+  intentos por cuenta. Las Edge Functions hacen solo dos cosas: enviar
   notificaciones push y borrar una cuenta con todos sus datos.
 
 ## Cifrado de extremo a extremo y llaves
@@ -154,7 +156,8 @@ sequenceDiagram
     participant P as Teléfono de la pareja
     E->>S: Crea invitación LUNA-XXXX (hash, vence en 15 min)
     E-->>P: Muestra QR / código cara a cara (no pasa por el servidor)
-    P->>S: Edge Function canjea el código y crea el vínculo
+    P->>S: Función SQL canjea el código y crea el vínculo
+    Note over E,P: Ella confirma que los seis dígitos coinciden
     Note over E,P: Cada teléfono deriva la llave de pareja (X25519)
     E->>S: Publica shared_status cifrado (fase + campos activados)
     S-->>P: Realtime avisa; P descifra y muestra
@@ -164,9 +167,12 @@ sequenceDiagram
     S-->>P: Vista recalcula el promedio → cara de la mascota
 ```
 
-- **Vinculación:** ella genera el código desde su app. Él lo escanea o lo escribe, una Edge
-  Function valida que no haya vencido ni se haya usado y crea el vínculo. Después cada teléfono
-  deriva la llave de pareja.
+- **Vinculación:** ella genera el código desde su app. Él lo escanea o lo escribe, una función
+  SQL valida que no haya vencido ni se haya usado y crea el vínculo. Después cada teléfono
+  deriva la llave de pareja y muestra los mismos seis dígitos. Hasta que ella confirma que
+  coinciden no se publica nada: es la única forma de que su teléfono compruebe la llave de él.
+  Con seis dígitos, un servidor malicioso podría fabricar llaves que coincidan probando muchas;
+  la huella del QR lo impide para la llave de ella.
 - **Estado compartido:** cada vez que ella registra algo o cambia lo que comparte, su teléfono
   recalcula la fase y publica el estado con la fase y solo los campos que ella activó. Supabase
   Realtime avisa al teléfono de él para que lo actualice.

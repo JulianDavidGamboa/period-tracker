@@ -95,6 +95,7 @@ function Navigator({ fontsReady }: { fontsReady: boolean }) {
       </Stack.Protected>
       <Stack.Protected guard={role !== null && unlocked}>
         <Stack.Screen name="new-phrase" />
+        <Stack.Screen name="log-day" />
       </Stack.Protected>
       <Stack.Protected guard={role === 'ella' && unlocked}>
         <Stack.Screen name="(ella)" />

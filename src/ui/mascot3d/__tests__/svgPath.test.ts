@@ -37,6 +37,18 @@ describe('parsePath', () => {
     expect(Math.max(...ys)).toBeCloseTo(71.5);
   });
 
+  it('entiende líneas verticales, como el cuello de la bolsa', () => {
+    expect(parsePath('M88 87 H98 V93 H88 Z')[0]).toEqual({
+      closed: true,
+      points: [
+        [88, 87],
+        [98, 87],
+        [98, 93],
+        [88, 93],
+      ],
+    });
+  });
+
   it('lee sin fallar todos los trazos de las mascotas', () => {
     const paths = [
       ...Object.values(faces).flatMap((f) => [f.eyes, f.mouth, ...(f.brows ? [f.brows] : [])]),
