@@ -296,6 +296,7 @@ export function useSharedStatus(userId: string | null, couple: Couple | null | u
     queryKey: [...coupleKey, 'shared', userId, coupleId],
     queryFn: () => fetchSharedStatus(userId as string, couple as Couple),
     enabled: userId !== null && coupleId !== undefined,
-    refetchInterval: 30_000,
+    refetchInterval: 10_000,
+    refetchOnWindowFocus: 'always',
   });
 }

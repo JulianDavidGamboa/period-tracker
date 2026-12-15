@@ -176,7 +176,7 @@ sequenceDiagram
 - **Estado compartido:** cada vez que ella registra algo o cambia lo que comparte, su teléfono
   recalcula la fase y publica el estado con la fase, su mascota y solo los campos que ella
   activó. Supabase Realtime avisa al teléfono de él para que lo actualice (y, por si se pierde
-  un aviso, él vuelve a preguntar cada 30 segundos).
+  un aviso, él vuelve a preguntar cada 10 segundos y al volver a la app).
 - **Cuidados:** al insertarse un cuidado, un webhook de la base de datos llama a una Edge
   Function que envía el push a ella. Cuando ella califica, una vista de Postgres recalcula el
   promedio y la mascota de él cambia de cara según los umbrales del diseño
