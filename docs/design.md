@@ -200,7 +200,7 @@ Evita registros falsos: la pareja registra, **ella confirma**.
 1. La pareja marca uno o más cuidados y los envía → quedan **pendientes**.
 2. Ella recibe aviso (push sin datos de salud + banner + globito en la pestaña Pareja).
 3. Ella califica cada uno de **1 a 5 corazones** (aceptado) o **No fue así** (rechazado).
-4. El promedio de los aceptados define la cara de la mascota que ve la pareja:
+4. El promedio de los aceptados de hoy define la cara de la mascota que ve la pareja:
 
 | Promedio | Cara      |
 | -------- | --------- |

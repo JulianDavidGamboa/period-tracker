@@ -44,7 +44,7 @@ export type Couple = {
   confirmed: boolean;
 };
 
-async function requireKeys(userId: string) {
+export async function requireKeys(userId: string) {
   const masterKey = await readMasterKey(userId);
   if (!masterKey) throw new Error('Este teléfono no tiene tu llave. Vuelve a iniciar sesión.');
   return deriveKeys(masterKey);

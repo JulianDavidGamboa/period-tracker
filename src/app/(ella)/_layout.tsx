@@ -1,7 +1,10 @@
 import { Tabs } from 'expo-router';
 import Svg, { Path } from 'react-native-svg';
 
+import { useLiveCares } from '@/data';
 import { useTheme } from '@/theme/useTheme';
+import { CareBanner } from '@/ui/cares/CareBanner';
+import { usePendingCares } from '@/ui/cares/usePendingCares';
 import { floatingBar, useFloatingBar } from '@/ui/floatingBar';
 import { usePublishShared } from '@/ui/usePublishShared';
 
@@ -25,55 +28,63 @@ export default function EllaTabs() {
   const { colors, fonts, radius } = useTheme();
   const bar = useFloatingBar();
   usePublishShared();
+  const pending = usePendingCares();
+  useLiveCares(pending.coupleId);
+  const badge = pending.cares.length || undefined;
 
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: colors.deep,
-        tabBarInactiveTintColor: colors.text,
-        tabBarActiveBackgroundColor: colors.soft,
-        tabBarLabelStyle: { fontFamily: fonts.bodyBold, fontSize: 11 },
-        tabBarHideOnKeyboard: true,
-        tabBarItemStyle: { borderRadius: radius.pill, overflow: 'hidden' },
-        // La barra flota sobre el contenido; Screen deja el espacio debajo.
-        tabBarStyle: {
-          position: 'absolute',
-          marginHorizontal: floatingBar.side,
-          bottom: bar.bottom,
-          height: floatingBar.height,
-          paddingTop: 6,
-          paddingBottom: 6,
-          paddingHorizontal: 6,
-          borderRadius: radius.pill,
-          borderTopWidth: 0,
-          backgroundColor: colors.surface,
-          boxShadow: `0 8px 24px ${colors.shadow}`,
-        },
-        sceneStyle: { backgroundColor: colors.bg },
-      }}
-    >
-      {tabs.map((tab) => (
-        <Tabs.Screen
-          key={tab.name}
-          name={tab.name}
-          options={{
-            title: tab.title,
-            tabBarIcon: ({ color }) => (
-              <Svg width={22} height={22} viewBox="0 0 24 24">
-                <Path
-                  d={tab.icon}
-                  fill="none"
-                  stroke={color}
-                  strokeWidth={2}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </Svg>
-            ),
-          }}
-        />
-      ))}
-    </Tabs>
+    <>
+      <Tabs
+        screenOptions={{
+          headerShown: false,
+          tabBarActiveTintColor: colors.deep,
+          tabBarInactiveTintColor: colors.text,
+          tabBarActiveBackgroundColor: colors.soft,
+          tabBarLabelStyle: { fontFamily: fonts.bodyBold, fontSize: 11 },
+          tabBarHideOnKeyboard: true,
+          tabBarItemStyle: { borderRadius: radius.pill, overflow: 'hidden' },
+          // La barra flota sobre el contenido; Screen deja el espacio debajo.
+          tabBarStyle: {
+            position: 'absolute',
+            marginHorizontal: floatingBar.side,
+            bottom: bar.bottom,
+            height: floatingBar.height,
+            paddingTop: 6,
+            paddingBottom: 6,
+            paddingHorizontal: 6,
+            borderRadius: radius.pill,
+            borderTopWidth: 0,
+            backgroundColor: colors.surface,
+            boxShadow: `0 8px 24px ${colors.shadow}`,
+          },
+          sceneStyle: { backgroundColor: colors.bg },
+        }}
+      >
+        {tabs.map((tab) => (
+          <Tabs.Screen
+            key={tab.name}
+            name={tab.name}
+            options={{
+              title: tab.title,
+              tabBarBadge: tab.name === 'partner' ? badge : undefined,
+              tabBarBadgeStyle: { backgroundColor: colors.deep, color: colors.surface },
+              tabBarIcon: ({ color }) => (
+                <Svg width={22} height={22} viewBox="0 0 24 24">
+                  <Path
+                    d={tab.icon}
+                    fill="none"
+                    stroke={color}
+                    strokeWidth={2}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </Svg>
+              ),
+            }}
+          />
+        ))}
+      </Tabs>
+      <CareBanner count={pending.cares.length} />
+    </>
   );
 }

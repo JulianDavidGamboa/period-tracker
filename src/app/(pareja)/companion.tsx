@@ -3,7 +3,10 @@ import { useState } from 'react';
 import { TextInput } from 'react-native';
 
 import {
+  useCareAverage,
+  useCares,
   useCouple,
+  useLiveCares,
   useRedeemInvite,
   useSession,
   useSharedStatus,
@@ -11,9 +14,11 @@ import {
   useUnlink,
 } from '@/data';
 import { normalizeCode } from '@/domain/pairing';
+import { careSummary } from '@/domain/care';
 import { useTheme } from '@/theme/useTheme';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
+import { TodayCares } from '@/ui/cares/TodayCares';
 import { Loading } from '@/ui/Loading';
 import { confirmUnlink } from '@/ui/pairing/confirmUnlink';
 import { Digits } from '@/ui/pairing/Digits';
@@ -33,6 +38,15 @@ export default function Companion() {
   const unlink = useUnlink(userId);
   const shared = useSharedStatus(userId, couple.data);
   const today = useToday();
+  // Los cuidados empiezan cuando ella confirma y publica.
+  const careCouple = shared.data ? couple.data : null;
+  const cares = useCares(userId, careCouple ?? undefined, { day: today });
+  const average = useCareAverage(careCouple?.id, today);
+  useLiveCares(careCouple?.id);
+  const summary = careSummary(
+    average.data ?? null,
+    cares.data?.some((care) => care.status === 'pendiente') ?? false,
+  );
   const [text, setText] = useState('');
   const [scanning, setScanning] = useState(false);
   const code = normalizeCode(text);
@@ -95,7 +109,16 @@ export default function Companion() {
       {linked && (
         <>
           {shared.data ? (
-            <PartnerStatus status={shared.data} today={today} />
+            <PartnerStatus status={shared.data} today={today} cares={summary}>
+              <TodayCares
+                userId={userId!}
+                couple={linked}
+                today={today}
+                cares={cares.data ?? []}
+                summary={summary}
+                error={cares.error ?? average.error}
+              />
+            </PartnerStatus>
           ) : (
             // Los dígitos no esperan a esta consulta: ella los necesita para confirmar.
             <>
