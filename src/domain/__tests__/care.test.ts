@@ -28,6 +28,7 @@ test('la cara corresponde al promedio que se muestra', () => {
   const summary = careSummary({ average: 49 / 11, accepted: 11 }, false);
   expect(summary.message).toContain('4,5 de 5');
   expect(summary.mood).toBe('amada');
+  expect(summary.hearts).toBe(5);
 });
 
 test('sin calificaciones no cambia la cara', () => {

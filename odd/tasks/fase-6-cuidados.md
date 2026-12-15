@@ -37,3 +37,8 @@ Pruebas: `pnpm check` (Jest) y `supabase/tests/run.sh` (Docker).
 - L2 (2026-12-14): a "¿de los cuidados de hoy o de todos?" respondió "Solo los de hoy".
 - L3 (2026-12-14): T1-T3 con `pnpm check` (90 pruebas) y `supabase/tests/run.sh` en verde. Sin
   probar en teléfonos; falta aplicar la migración.
+- L4 (2026-12-14): verificador: el largo de lo cifrado delataba el cuidado; corregido (fcdd7ce).
+  Review nativo (riesgo, resiliencia, fiabilidad) aprobado, sin bloqueos. Avisos abiertos: un
+  reintento tras perder la respuesta duplica cuidados; calificar uno de ayer no cambia nada en el
+  teléfono de él; la base deja crear cuidados antes de confirmar el vínculo (la app no); sin
+  pruebas de filtros ni de calificar; el estado compartido de la fase 5 tampoco rellena su largo.

@@ -51,7 +51,7 @@ export function careSummary(today: CareAverage | null, anyPending: boolean): Car
   const { mood, word } = faces.find((face) => rounded >= face.from)!;
   const shown = String(rounded).replace('.', ',');
   return {
-    hearts: Math.round(today.average),
+    hearts: Math.round(rounded),
     message: `Ella te calificó con ${shown} de 5 en promedio. Ahora se siente ${word}.`,
     mood,
     ...(today.accepted >= 2 && { accessory: 'corazones' as const }),
