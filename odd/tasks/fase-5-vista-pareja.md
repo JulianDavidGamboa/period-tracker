@@ -34,3 +34,7 @@ Supuestos (no pedidos, revisables):
 - L1 (2026-12-14): "Ya hice merge de los cabios, ahora sigue con la siguiente tarea"
 - L2 (2026-12-14): `pnpm check` (75 pruebas) y `supabase/tests/run.sh` en verde. Falta aplicar la
   migración en Supabase y probar en dos teléfonos.
+- L3 (2026-12-14): verificador independiente sin bloqueos; review nativo (riesgo, resiliencia,
+  fiabilidad) aprobado sobre 01495da..e0ad9e9. Después se corrigieron dos avisos (65dde65, sin
+  review nueva): dígitos ocultos mientras cargaba lo compartido y "Día null"; 77 pruebas. Queda
+  sin prueba `useSharedStatus` (Realtime). Falta aplicar la migración y probar en dos teléfonos.
