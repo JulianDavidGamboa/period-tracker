@@ -1,4 +1,5 @@
 import { deriveKeys, pairKey, sealJson } from '@/crypto';
+import { careLabels, type CareKind } from '@/domain/care';
 
 import { fetchCares, sendCares } from '../cares';
 
@@ -58,4 +59,9 @@ test('uno ilegible no esconde los demás', async () => {
     row('3', sealJson(key, { care: 'casa' }, 'luna/v1/care:otro-vinculo')),
   ];
   expect((await fetchCares('el', couple, { day: '2026-12-14' })).map((c) => c.id)).toEqual(['2']);
+});
+
+test('el largo de lo cifrado no delata el cuidado', async () => {
+  await sendCares('el', couple, '2026-12-14', Object.keys(careLabels) as CareKind[]);
+  expect(new Set(mockInserted.map((r) => r.payload.length)).size).toBe(1);
 });

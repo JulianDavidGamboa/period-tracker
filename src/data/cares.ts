@@ -3,7 +3,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 
 import { openJson, pairKey, sealJson } from '@/crypto';
-import { parseCare, type CareAverage, type CareKind, type CareStatus } from '@/domain/care';
+import {
+  careLabels,
+  parseCare,
+  type CareAverage,
+  type CareKind,
+  type CareStatus,
+} from '@/domain/care';
 
 import { coupleKey, requireKeys, type Couple } from './pairing';
 import { getSupabase } from './supabase';
@@ -17,6 +23,9 @@ export type CareFilter = { day: string } | { pending: true };
 type Link = Pick<Couple, 'id' | 'partnerKey'>;
 
 const caresKey = [...coupleKey, 'cares'];
+const widest = Math.max(...Object.keys(careLabels).map((kind) => kind.length));
+/** Relleno para que el largo de lo cifrado no diga qué cuidado fue. */
+const padded = (care: CareKind) => ({ care, pad: '-'.repeat(widest - care.length) });
 const context = (coupleId: string) => `luna/v1/care:${coupleId}`;
 const careKey = async (userId: string, couple: Link) =>
   pairKey(await requireKeys(userId), couple.partnerKey);
@@ -34,6 +43,8 @@ export async function fetchCares(
     'day' in filter ? base.eq('day', filter.day) : base.eq('status', 'pendiente')
   )
     .order('created_at')
+    // Los de un mismo envío comparten la hora.
+    .order('id')
     .abortSignal(timeout());
   if (error) throw new Error('No pudimos revisar los cuidados. Revisa tu internet.');
 
@@ -57,7 +68,7 @@ export async function sendCares(userId: string, couple: Link, day: string, kinds
       kinds.map((care) => ({
         couple_id: couple.id,
         day,
-        payload: sealJson(key, { care }, context(couple.id)),
+        payload: sealJson(key, padded(care), context(couple.id)),
       })),
     )
     .abortSignal(timeout());

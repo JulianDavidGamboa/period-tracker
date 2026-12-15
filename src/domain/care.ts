@@ -46,8 +46,10 @@ export function careSummary(today: CareAverage | null, anyPending: boolean): Car
         : 'Registra lo que hiciste por ella. Cuando lo confirme, su mascota se sentirá mejor.',
     };
   }
-  const { mood, word } = faces.find((face) => today.average >= face.from)!;
-  const shown = String(Math.round(today.average * 10) / 10).replace('.', ',');
+  // La cara sale del mismo número que se muestra.
+  const rounded = Math.round(today.average * 10) / 10;
+  const { mood, word } = faces.find((face) => rounded >= face.from)!;
+  const shown = String(rounded).replace('.', ',');
   return {
     hearts: Math.round(today.average),
     message: `Ella te calificó con ${shown} de 5 en promedio. Ahora se siente ${word}.`,

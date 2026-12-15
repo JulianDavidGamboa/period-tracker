@@ -24,6 +24,12 @@ test('el promedio se muestra con coma y llena los corazones', () => {
   expect(careSummary({ average: 4, accepted: 1 }, false).accessory).toBeUndefined();
 });
 
+test('la cara corresponde al promedio que se muestra', () => {
+  const summary = careSummary({ average: 49 / 11, accepted: 11 }, false);
+  expect(summary.message).toContain('4,5 de 5');
+  expect(summary.mood).toBe('amada');
+});
+
 test('sin calificaciones no cambia la cara', () => {
   expect(careSummary(null, true)).toEqual({
     hearts: 0,
