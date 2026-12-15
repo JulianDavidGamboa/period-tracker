@@ -14,7 +14,7 @@ import { Body, Title } from '@/ui/text';
 type Props = {
   status: SharedStatus;
   today: string;
-  /** Lo calificado hoy manda sobre el ánimo y la fase. */
+  /** La calificación manda mientras sea más reciente que su ánimo. */
   cares: CareSummary;
   children?: ReactNode;
 };
@@ -31,7 +31,7 @@ export function PartnerStatus({ status, today, cares, children }: Props) {
       <Card style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
         <Mascot
           kind={status.mascot ?? 'gata'}
-          mood={cares.mood ?? view.mood ?? phase?.mood}
+          mood={cares.mood ?? status.lastMood?.mood ?? phase?.mood}
           accessory={cares.accessory ?? phase?.accessory}
           size={96}
         />

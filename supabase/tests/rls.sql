@@ -207,26 +207,32 @@ insert into public.care_acts (couple_id, day, payload)
   select id, '2026-12-14', 'v1.' || n from public.couples, generate_series(1, 3) n;
 call public.expect_error($q$insert into public.care_acts (couple_id, day, payload, status, rating)
   select id, '2026-12-14', 'v1.x', 'aceptado', 5 from public.couples$q$);
-call public.expect_rows($q$update public.care_acts set status = 'aceptado', rating = 5$q$, 0);
+call public.expect_rows($q$update public.care_acts set status = 'aceptado', rating = 5, rated_day = '2026-12-15'$q$, 0);
 
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
 call public.expect_error($q$insert into public.care_acts (couple_id, day, payload)
   select id, '2026-12-14', 'v1.x' from public.couples$q$);
 call public.expect_error($q$update public.care_acts set payload = 'falso'$q$);
-call public.expect_error($q$update public.care_acts set status = 'aceptado' where payload = 'v1.1'$q$);
+call public.expect_error($q$update public.care_acts set status = 'aceptado', rated_day = '2026-12-15' where payload = 'v1.1'$q$);
 call public.expect_error(
-  $q$update public.care_acts set status = 'aceptado', rating = 6 where payload = 'v1.1'$q$);
+  $q$update public.care_acts set status = 'aceptado', rating = 6, rated_day = '2026-12-15' where payload = 'v1.1'$q$);
+-- Sin el día en que califica no hay calificación, y la hora la pone el servidor.
+call public.expect_error(
+  $q$update public.care_acts set status = 'aceptado', rating = 5 where payload = 'v1.1'$q$);
+call public.expect_error(
+  $q$update public.care_acts set rated_at = now() where payload = 'v1.1'$q$);
 call public.expect_rows(
-  $q$update public.care_acts set status = 'aceptado', rating = 5 where payload = 'v1.1'$q$, 1);
+  $q$update public.care_acts set status = 'aceptado', rating = 5, rated_day = '2026-12-15' where payload = 'v1.1'$q$, 1);
 call public.expect_rows(
-  $q$update public.care_acts set status = 'aceptado', rating = 4 where payload = 'v1.2'$q$, 1);
+  $q$update public.care_acts set status = 'aceptado', rating = 4, rated_day = '2026-12-15' where payload = 'v1.2'$q$, 1);
 call public.expect_rows(
-  $q$update public.care_acts set status = 'rechazado' where payload = 'v1.3'$q$, 1);
+  $q$update public.care_acts set status = 'rechazado', rated_day = '2026-12-15' where payload = 'v1.3'$q$, 1);
 call public.expect_rows($q$update public.care_acts set rating = 1 where payload = 'v1.1'$q$, 0);
 
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
 call public.expect_rows(
-  $q$select 1 from public.care_average where average = 4.5 and accepted = 2$q$, 1);
+  $q$select 1 from public.care_average
+      where day = '2026-12-15' and average = 4.5 and accepted = 2 and rated_at is not null$q$, 1);
 call public.expect_error('delete from public.care_acts');
 
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000c';

@@ -17,12 +17,14 @@ export type SharedStatus = {
   mascot?: MascotKind;
   daysToPeriod?: number;
   mood?: NonNullable<DailyEntry['mood']>;
+  /** El último registrado: la cara de la mascota se mantiene de un día al otro. */
+  lastMood?: { mood: NonNullable<DailyEntry['mood']>; at: string };
   symptoms?: Symptom[];
 };
 
 export function sharedStatus(
   model: CycleModel | null,
-  entry: DailyEntry | undefined,
+  entries: Record<string, DailyEntry>,
   today: string,
   prefs: SharePrefs,
   mascot: MascotKind,
@@ -35,13 +37,24 @@ export function sharedStatus(
     mascot,
   };
   if (prefs.days && model) status.daysToPeriod = daysToNextPeriod(model, today);
-  const todays = entry?.date === today ? entry : undefined;
+  const todays = entries[today];
   if (prefs.mood && todays?.mood) status.mood = todays.mood;
   if (prefs.symptoms && todays) status.symptoms = todays.symptoms;
+  if (prefs.mood) {
+    const last = Object.values(entries)
+      .filter((e) => e.mood && e.date <= today)
+      .sort((a, b) => b.date.localeCompare(a.date))[0];
+    if (last?.mood) {
+      status.lastMood = { mood: last.mood, at: last.moodAt ?? `${last.date}T12:00:00.000Z` };
+    }
+  }
   return status;
 }
 
 const phaseNames: Phase[] = ['menstrual', 'folicular', 'ovulacion', 'lutea'];
+
+const isMood = (value: unknown): value is NonNullable<DailyEntry['mood']> =>
+  typeof value === 'string' && Object.hasOwn(moodLabels, value);
 
 /** Valida lo descifrado: puede venir de otra versión de la app. */
 export function parseSharedStatus(value: unknown): SharedStatus | null {
@@ -57,8 +70,10 @@ export function parseSharedStatus(value: unknown): SharedStatus | null {
   const mascot = mascotKinds.find((kind) => kind === raw.mascot);
   if (mascot) status.mascot = mascot;
   if (typeof raw.daysToPeriod === 'number') status.daysToPeriod = raw.daysToPeriod;
-  if (typeof raw.mood === 'string' && Object.hasOwn(moodLabels, raw.mood)) {
-    status.mood = raw.mood as SharedStatus['mood'];
+  if (isMood(raw.mood)) status.mood = raw.mood;
+  const last = raw.lastMood as { mood?: unknown; at?: unknown } | undefined;
+  if (last && isMood(last.mood) && typeof last.at === 'string') {
+    status.lastMood = { mood: last.mood, at: last.at };
   }
   if (Array.isArray(raw.symptoms)) {
     status.symptoms = raw.symptoms.filter(

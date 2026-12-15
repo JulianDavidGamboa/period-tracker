@@ -1,4 +1,4 @@
-/** Cuidados de la pareja: ella los confirma y el promedio de hoy cambia la mascota. */
+/** Cuidados de la pareja: ella los confirma y su calificación cambia la mascota. */
 import type { Accessory, Mood } from '@/ui/mascot/data';
 
 export const careLabels = {
@@ -20,7 +20,8 @@ export function parseCare(value: unknown): CareKind | null {
   return typeof care === 'string' && Object.hasOwn(careLabels, care) ? (care as CareKind) : null;
 }
 
-export type CareAverage = { average: number; accepted: number };
+/** Los calificados el último día en que ella calificó. */
+export type CareAverage = { average: number; accepted: number; ratedAt: string };
 
 const faces: { from: number; mood: Mood; word: string }[] = [
   { from: 4.5, mood: 'amada', word: 'muy querida' },
@@ -37,8 +38,13 @@ export type CareSummary = {
   accessory?: Accessory;
 };
 
-export function careSummary(today: CareAverage | null, anyPending: boolean): CareSummary {
-  if (!today) {
+/** `moodAt`: cuándo registró ella su último ánimo. Entre ese y la calificación gana el último. */
+export function careSummary(
+  rated: CareAverage | null,
+  anyPending: boolean,
+  moodAt?: string,
+): CareSummary {
+  if (!rated) {
     return {
       hearts: 0,
       message: anyPending
@@ -47,13 +53,16 @@ export function careSummary(today: CareAverage | null, anyPending: boolean): Car
     };
   }
   // La cara sale del mismo número que se muestra.
-  const rounded = Math.round(today.average * 10) / 10;
+  const rounded = Math.round(rated.average * 10) / 10;
+  const hearts = Math.round(rounded);
+  const message = `Ella te calificó con ${String(rounded).replace('.', ',')} de 5 en promedio.`;
+  if (moodAt && Date.parse(moodAt) > Date.parse(rated.ratedAt)) return { hearts, message };
+
   const { mood, word } = faces.find((face) => rounded >= face.from)!;
-  const shown = String(rounded).replace('.', ',');
   return {
-    hearts: Math.round(rounded),
-    message: `Ella te calificó con ${shown} de 5 en promedio. Ahora se siente ${word}.`,
+    hearts,
+    message: `${message} Ahora se siente ${word}.`,
     mood,
-    ...(today.accepted >= 2 && { accessory: 'corazones' as const }),
+    ...(rated.accepted >= 2 && { accessory: 'corazones' as const }),
   };
 }

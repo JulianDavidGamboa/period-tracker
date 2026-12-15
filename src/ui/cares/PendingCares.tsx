@@ -7,11 +7,13 @@ import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
 import { Heart } from '@/ui/cares/Heart';
 import { Body, ErrorText } from '@/ui/text';
+import { useToday } from '@/ui/useToday';
 
 /** "Tu pareja dice que te cuidó": ella confirma y califica. */
 export function PendingCares({ cares }: { cares: Care[] }) {
   const { colors, fonts, fontSize, spacing } = useTheme();
   const rate = useRateCare();
+  const today = useToday();
   const bold = { fontFamily: fonts.bodyHeavy };
 
   return (
@@ -28,7 +30,7 @@ export function PendingCares({ cares }: { cares: Care[] }) {
                 accessibilityRole="button"
                 accessibilityLabel={`${rating} de 5 para ${careLabels[care.kind]}`}
                 disabled={rate.isPending}
-                onPress={() => rate.mutate({ id: care.id, rating })}
+                onPress={() => rate.mutate({ id: care.id, rating, day: today })}
                 style={({ pressed }) => ({
                   width: 44,
                   height: 44,
@@ -45,7 +47,7 @@ export function PendingCares({ cares }: { cares: Care[] }) {
             label="No fue así"
             variant="link"
             disabled={rate.isPending}
-            onPress={() => rate.mutate({ id: care.id, rating: null })}
+            onPress={() => rate.mutate({ id: care.id, rating: null, day: today })}
           />
         </Card>
       ))}

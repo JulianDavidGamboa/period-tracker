@@ -52,6 +52,8 @@ export type DailyEntry = {
   flow?: Flow;
   symptoms: Symptom[];
   mood?: keyof typeof moodLabels;
+  /** Cuándo registró el ánimo, para saber si es más reciente que una calificación. */
+  moodAt?: string;
   energy?: keyof typeof energyLabels;
   weight?: number;
   notes?: string;
@@ -76,6 +78,7 @@ export function parseEntry(value: unknown): DailyEntry | null {
   };
   if (isKey(flowLabels, raw.flow)) entry.flow = raw.flow;
   if (isKey(moodLabels, raw.mood)) entry.mood = raw.mood;
+  if (typeof raw.moodAt === 'string') entry.moodAt = raw.moodAt;
   if (isKey(energyLabels, raw.energy)) entry.energy = raw.energy;
   if (isKey(sexLabels, raw.sex)) entry.sex = raw.sex;
   if (isKey(contraceptiveLabels, raw.contraceptive)) entry.contraceptive = raw.contraceptive;
@@ -91,4 +94,18 @@ export function parseDecimal(text: string, min: number, max: number): number | n
   if (!clean) return undefined;
   const value = Number(clean);
   return Number.isFinite(value) && value >= min && value <= max ? value : null;
+}
+
+/** La hora solo se renueva al cambiar el ánimo de hoy: completar un día pasado no cuenta. */
+export function stampMood(
+  entry: DailyEntry,
+  previous: DailyEntry | undefined,
+  today: string,
+  now: string,
+): DailyEntry {
+  const { moodAt: _, ...rest } = entry;
+  if (!entry.mood) return rest;
+  const moodAt =
+    previous?.mood === entry.mood ? previous.moodAt : entry.date === today ? now : undefined;
+  return moodAt ? { ...rest, moodAt } : rest;
 }

@@ -41,11 +41,12 @@ export default function Companion() {
   // Los cuidados empiezan cuando ella confirma y publica.
   const careCouple = shared.data ? couple.data : null;
   const cares = useCares(userId, careCouple ?? undefined, { day: today });
-  const average = useCareAverage(careCouple?.id, today);
+  const average = useCareAverage(careCouple?.id);
   useLiveCares(careCouple?.id);
   const summary = careSummary(
     average.data ?? null,
     cares.data?.some((care) => care.status === 'pendiente') ?? false,
+    shared.data?.lastMood?.at,
   );
   const [text, setText] = useState('');
   const [scanning, setScanning] = useState(false);

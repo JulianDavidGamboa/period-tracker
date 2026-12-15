@@ -1,4 +1,4 @@
-import { parseDecimal, parseEntry } from '../entry';
+import { stampMood, parseDecimal, parseEntry } from '../entry';
 
 describe('parseEntry', () => {
   it('conserva un registro válido', () => {
@@ -40,4 +40,23 @@ describe('parseDecimal', () => {
     expect(parseDecimal('abc', 20, 300)).toBeNull();
     expect(parseDecimal('5', 20, 300)).toBeNull();
   });
+});
+
+test('la hora del ánimo cambia solo cuando cambia el ánimo de hoy', () => {
+  const base = { date: '2026-12-10', symptoms: [] };
+  const now = '2026-12-10T20:00:00.000Z';
+  const stamped = stampMood({ ...base, mood: 'triste' }, undefined, '2026-12-10', now);
+  expect(stamped.moodAt).toBe(now);
+  // Guardar otra cosa sin tocar el ánimo conserva la hora.
+  const later = '2026-12-10T22:00:00.000Z';
+  expect(stampMood({ ...stamped, notes: 'x' }, stamped, '2026-12-10', later).moodAt).toBe(now);
+  expect(stampMood({ ...stamped, mood: 'feliz' }, stamped, '2026-12-10', later).moodAt).toBe(later);
+  expect(
+    stampMood({ ...stamped, mood: undefined }, stamped, '2026-12-10', later).moodAt,
+  ).toBeUndefined();
+  // Completar un día pasado no cuenta como recién registrado.
+  expect(
+    stampMood({ ...base, mood: 'feliz' }, undefined, '2026-12-11', later).moodAt,
+  ).toBeUndefined();
+  expect(parseEntry(stamped)?.moodAt).toBe(now);
 });

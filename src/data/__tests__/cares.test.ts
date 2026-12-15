@@ -11,6 +11,7 @@ jest.mock('../supabase', () => {
   const query = {
     select: () => query,
     eq: () => query,
+    or: () => query,
     order: () => query,
     abortSignal: async () => ({ data: mockRows, error: null }),
   };

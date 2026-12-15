@@ -15,11 +15,12 @@ Pruebas: `pnpm check` (Jest) y `supabase/tests/run.sh` (Docker).
   mascota en la app de tu pareja."
 - **S3 Aviso (ella):** globito con el número pendiente en la pestaña Pareja y, en otra pestaña,
   banner "Tu pareja registró un cuidado" (o "Tu pareja registró N cuidados") que lleva allí.
-- **S4 Cara (él):** promedio de los aceptados **de hoy** (L2): ≥4,5 amada, ≥3,5 feliz, ≥2,5
-  tranquila, ≥1,5 sensible, <1,5 triste; con 2 o más aceptados, corazones. Sin calificaciones,
-  su ánimo si lo comparte o la cara de la fase. "Ella te calificó con 4,5 de 5 en promedio. Ahora
-  se siente muy querida." / "Esperando a que ella confirme tus cuidados." / "Registra lo que
-  hiciste por ella. Cuando lo confirme, su mascota se sentirá mejor."
+- **S4 Cara (él):** promedio de los aceptados el último día en que ella calificó: ≥4,5 amada,
+  ≥3,5 feliz, ≥2,5 tranquila, ≥1,5 sensible, <1,5 triste; con 2 o más, corazones. La cara se
+  mantiene de un día al otro y "gane lo más reciente" (L5, L6): su último ánimo compartido o su
+  última calificación. Sin ninguno, la cara de la fase. "Ella te calificó con 4,5 de 5 en
+  promedio. Ahora se siente muy querida." / "Esperando a que ella confirme tus cuidados." /
+  "Registra lo que hiciste por ella. Cuando lo confirme, su mascota se sentirá mejor."
 - **S5 Privacidad:** descripción cifrada con la llave de pareja; en claro solo estado,
   calificación y fecha. Él crea, solo ella califica, una sola vez.
 - **S6 Push:** "Tienes un cuidado nuevo por revisar", sin datos de salud.
@@ -30,6 +31,8 @@ Pruebas: `pnpm check` (Jest) y `supabase/tests/run.sh` (Docker).
 - [x] T2 (S4, S5) Migración, vista del promedio y pruebas RLS. Inline.
 - [x] T3 (S1-S5) Datos y pantallas. Inline.
 - [ ] T4 (S6) Push: aplazado; necesita development build y desplegar una Edge Function.
+
+- [x] T5 (S4) La cara se mantiene entre días; gana lo más reciente. Inline.
 
 ## Log
 
@@ -42,3 +45,9 @@ Pruebas: `pnpm check` (Jest) y `supabase/tests/run.sh` (Docker).
   reintento tras perder la respuesta duplica cuidados; calificar uno de ayer no cambia nada en el
   teléfono de él; la base deja crear cuidados antes de confirmar el vínculo (la app no); sin
   pruebas de filtros ni de calificar; el estado compartido de la fase 5 tampoco rellena su largo.
+- L5 (2026-12-14): "La cara debe seguir acorde a los dias anteriores, es decir, si hoy me senti
+  bien y me acuentos manana puedo sentirme igual de bien de como me acoste. El cambio ocurre cuando
+  ella califica, es decir, si ella se siente mal y el le da chocolates, se acuesta y no acepta
+  nada, al dia siguiente ella acepta y como la cara estaba triste o enojada entonces al aceptar le
+  cambia la cara." Reemplaza L2.
+- L6 (2026-12-14): a "¿gana lo más reciente?" respondió "Sí, hazlo así, que gane lo más reciente".

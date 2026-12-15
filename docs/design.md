@@ -200,7 +200,9 @@ Evita registros falsos: la pareja registra, **ella confirma**.
 1. La pareja marca uno o más cuidados y los envía → quedan **pendientes**.
 2. Ella recibe aviso (push sin datos de salud + banner + globito en la pestaña Pareja).
 3. Ella califica cada uno de **1 a 5 corazones** (aceptado) o **No fue así** (rechazado).
-4. El promedio de los aceptados de hoy define la cara de la mascota que ve la pareja:
+4. El promedio de los aceptados el último día en que ella calificó define la cara de la mascota
+   que ve la pareja. La cara **se mantiene de un día al otro**: cambia cuando ella califica
+   (aunque el cuidado sea de antes) o registra un ánimo, y gana lo más reciente de los dos.
 
 | Promedio | Cara      |
 | -------- | --------- |
@@ -210,8 +212,8 @@ Evita registros falsos: la pareja registra, **ella confirma**.
 | ≥ 1,5    | sensible  |
 | < 1,5    | triste    |
 
-Sin calificaciones, la mascota de la pareja muestra el ánimo de ella si lo comparte, o la cara
-de la fase si no. Mensaje para la pareja: "Ella te calificó con 4,5 de 5 en promedio. Ahora se
+Sin calificaciones ni ánimo compartido, la mascota de la pareja muestra la cara de la fase.
+Mensaje para la pareja: "Ella te calificó con 4,5 de 5 en promedio. Ahora se
 siente muy querida."
 
 ## Recomendaciones por fase (contenido del prototipo)

@@ -16,7 +16,7 @@ const entry: DailyEntry = {
 const all = { days: true, mood: true, symptoms: true };
 
 test('sin permisos solo salen la fecha, la fase, el día del ciclo y la mascota', () => {
-  expect(sharedStatus(model, entry, '2026-12-10', SHARE_NOTHING, 'pez')).toEqual({
+  expect(sharedStatus(model, { [entry.date]: entry }, '2026-12-10', SHARE_NOTHING, 'pez')).toEqual({
     date: '2026-12-10',
     phase: 'folicular',
     cycleDay: 10,
@@ -25,25 +25,26 @@ test('sin permisos solo salen la fecha, la fase, el día del ciclo y la mascota'
 });
 
 test('con todo activado nunca salen los campos privados', () => {
-  expect(sharedStatus(model, entry, '2026-12-10', all, 'pez')).toEqual({
+  expect(sharedStatus(model, { [entry.date]: entry }, '2026-12-10', all, 'pez')).toEqual({
     date: '2026-12-10',
     phase: 'folicular',
     cycleDay: 10,
     mascot: 'pez',
     daysToPeriod: 19,
     mood: 'sensible',
+    lastMood: { mood: 'sensible', at: '2026-12-10T12:00:00.000Z' },
     symptoms: ['colicos'],
   });
 });
 
 test('un registro de otro día no se publica', () => {
-  const status = sharedStatus(model, entry, '2026-12-11', all, 'pez');
+  const status = sharedStatus(model, { [entry.date]: entry }, '2026-12-11', all, 'pez');
   expect(status.mood).toBeUndefined();
   expect(status.symptoms).toBeUndefined();
 });
 
 test('sin periodos anotados no hay fase ni cuenta de días', () => {
-  expect(sharedStatus(null, undefined, '2026-12-10', all, 'pez')).toEqual({
+  expect(sharedStatus(null, {}, '2026-12-10', all, 'pez')).toEqual({
     date: '2026-12-10',
     phase: null,
     cycleDay: null,
@@ -51,7 +52,7 @@ test('sin periodos anotados no hay fase ni cuenta de días', () => {
   });
 });
 
-const published = sharedStatus(model, entry, '2026-12-10', all, 'pez');
+const published = sharedStatus(model, { [entry.date]: entry }, '2026-12-10', all, 'pez');
 
 test('lo publicado se lee igual y lo desconocido se descarta', () => {
   expect(parseSharedStatus(published)).toEqual(published);
@@ -68,6 +69,7 @@ test('lo publicado se lee igual y lo desconocido se descarta', () => {
     phase: 'folicular',
     cycleDay: 10,
     daysToPeriod: 19,
+    lastMood: published.lastMood,
     symptoms: ['colicos'],
   });
   expect(parseSharedStatus({ phase: 'folicular' })).toBeNull();
@@ -101,7 +103,7 @@ test('un estado de otro día no muestra días, ánimo ni síntomas', () => {
 test('cada permiso solo agrega su campo', () => {
   for (const key of ['days', 'mood', 'symptoms'] as const) {
     const prefs = { ...SHARE_NOTHING, [key]: true };
-    const status = sharedStatus(model, entry, '2026-12-10', prefs, 'pez');
+    const status = sharedStatus(model, { [entry.date]: entry }, '2026-12-10', prefs, 'pez');
     expect('daysToPeriod' in status).toBe(key === 'days');
     expect('mood' in status).toBe(key === 'mood');
     expect('symptoms' in status).toBe(key === 'symptoms');
@@ -111,4 +113,18 @@ test('cada permiso solo agrega su campo', () => {
 test('sin día del ciclo no se escribe "null"', () => {
   const status = { date: '2026-12-10', phase: 'menstrual' as const, cycleDay: null };
   expect(partnerView({ ...status, daysToPeriod: 26 }, '2026-12-10').line).toBeNull();
+});
+
+test('el último ánimo registrado se arrastra a los días siguientes', () => {
+  const entries: Record<string, DailyEntry> = {
+    '2026-12-09': { date: '2026-12-09', symptoms: [], mood: 'feliz' },
+    '2026-12-10': { ...entry, moodAt: '2026-12-10T20:00:00.000Z' },
+    '2026-12-11': { date: '2026-12-11', symptoms: [] },
+    '2026-12-20': { date: '2026-12-20', symptoms: [], mood: 'triste' },
+  };
+  const status = sharedStatus(model, entries, '2026-12-12', all, 'pez');
+  expect(status.mood).toBeUndefined();
+  expect(status.lastMood).toEqual({ mood: 'sensible', at: '2026-12-10T20:00:00.000Z' });
+  expect(parseSharedStatus(status)?.lastMood).toEqual(status.lastMood);
+  expect(sharedStatus(model, entries, '2026-12-12', SHARE_NOTHING, 'pez').lastMood).toBeUndefined();
 });

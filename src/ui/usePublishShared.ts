@@ -24,7 +24,7 @@ export function usePublishShared() {
       mutate({
         userId,
         couple: { id: coupleId, partnerKey },
-        build: (current) => sharedStatus(model, entries[today], today, current, mascot),
+        build: (current) => sharedStatus(model, entries, today, current, mascot),
       });
     publish();
     // Si se quedó sin red, se reintenta al volver a la app.

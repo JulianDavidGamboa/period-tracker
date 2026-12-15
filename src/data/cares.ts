@@ -17,7 +17,7 @@ import { timeout } from './timeout';
 
 export type Care = { id: string; kind: CareKind; status: CareStatus; rating: number | null };
 
-/** Los de un día (para él) o los que ella tiene por calificar. */
+/** Los de hoy (para él: enviados, calificados o aún pendientes) o los que ella debe calificar. */
 export type CareFilter = { day: string } | { pending: true };
 
 type Link = Pick<Couple, 'id' | 'partnerKey'>;
@@ -40,7 +40,9 @@ export async function fetchCares(
     .select('id, status, rating, payload')
     .eq('couple_id', couple.id);
   const { data, error } = await (
-    'day' in filter ? base.eq('day', filter.day) : base.eq('status', 'pendiente')
+    'day' in filter
+      ? base.or(`day.eq.${filter.day},rated_day.eq.${filter.day},status.eq.pendiente`)
+      : base.eq('status', 'pendiente')
   )
     .order('created_at')
     // Los de un mismo envío comparten la hora.
@@ -85,16 +87,17 @@ export function useCares(userId: string | null, couple: Link | undefined, filter
   });
 }
 
-/** null mientras no haya ninguno calificado ese día. */
-export function useCareAverage(coupleId: string | undefined, day: string) {
+/** El último día en que ella calificó; null si nunca lo ha hecho. */
+export function useCareAverage(coupleId: string | undefined) {
   return useQuery({
-    queryKey: [...caresKey, 'average', coupleId, day],
+    queryKey: [...caresKey, 'average', coupleId],
     queryFn: async (): Promise<CareAverage | null> => {
       const { data, error } = await getSupabase()
         .from('care_average')
-        .select('average, accepted')
+        .select('average, accepted, ratedAt:rated_at')
         .eq('couple_id', coupleId as string)
-        .eq('day', day)
+        .order('day', { ascending: false })
+        .limit(1)
         .abortSignal(timeout())
         .maybeSingle();
       if (error) throw new Error('No pudimos revisar su calificación. Revisa tu internet.');
@@ -135,14 +138,15 @@ export function useSendCares(userId: string | null, couple: Link) {
   });
 }
 
-/** `rating` null es "No fue así". */
+/** `rating` null es "No fue así". `day` es la fecha de ella al calificar. */
 export function useRateCare() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ id, rating }: { id: string; rating: number | null }) => {
+    mutationFn: async (input: { id: string; rating: number | null; day: string }) => {
+      const { id, rating, day } = input;
       const { error } = await getSupabase()
         .from('care_acts')
-        .update({ status: rating === null ? 'rechazado' : 'aceptado', rating })
+        .update({ status: rating === null ? 'rechazado' : 'aceptado', rating, rated_day: day })
         .eq('id', id)
         .eq('status', 'pendiente')
         .abortSignal(timeout());
