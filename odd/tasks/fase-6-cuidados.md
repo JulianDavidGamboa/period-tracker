@@ -62,3 +62,8 @@ Pruebas: `pnpm check` (Jest) y `supabase/tests/run.sh` (Docker).
   del filtro y el orden de `cares.ts`; `pnpm check` en verde (98 pruebas). Sigue abierto el
   duplicado por reintento: arreglarlo exige que el cliente fije el `id` (cambio de permisos y
   migración nueva), así que queda como decisión aparte.
+- L10 (2026-12-30): "Resuelve el duplicado por reintento". El teléfono fija el `id` de cada cuidado
+  y lo conserva hasta que el envío sale bien; si la base responde 23505 ("ya existe") cuenta como
+  enviado. Migración `20261218000000_cuidados_sin_duplicados.sql` (`grant insert (id)`): falta
+  aplicarla en Supabase antes de usar la app nueva. Con la app nueva y sin la migración, enviar
+  falla por permisos. `pnpm check` (101 pruebas) y `supabase/tests/run.sh` en verde.

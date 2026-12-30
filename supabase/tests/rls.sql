@@ -208,6 +208,11 @@ insert into public.care_acts (couple_id, day, payload)
 call public.expect_error($q$insert into public.care_acts (couple_id, day, payload, status, rating)
   select id, '2026-12-14', 'v1.x', 'aceptado', 5 from public.couples$q$);
 call public.expect_rows($q$update public.care_acts set status = 'aceptado', rating = 5, rated_day = '2026-12-15'$q$, 0);
+-- Un reintento con el mismo id no duplica: la llave primaria lo rechaza.
+insert into public.care_acts (id, couple_id, day, payload)
+  select '00000000-0000-0000-0000-0000000000c1', id, '2026-12-14', 'v1.id' from public.couples;
+call public.expect_error($q$insert into public.care_acts (id, couple_id, day, payload)
+  select '00000000-0000-0000-0000-0000000000c1', id, '2026-12-14', 'v1.id' from public.couples$q$);
 
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
 call public.expect_error($q$insert into public.care_acts (couple_id, day, payload)

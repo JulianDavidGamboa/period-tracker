@@ -5,7 +5,8 @@ import { fetchCares, sendCares } from '../cares';
 
 type Row = { id: string; status: string; rating: number | null; payload: string };
 let mockRows: Row[] = [];
-let mockInserted: { couple_id: string; day: string; payload: string }[] = [];
+let mockInserted: { id: string; couple_id: string; day: string; payload: string }[] = [];
+let mockInsertError: { code: string } | null = null;
 let mockCalls: [string, ...unknown[]][] = [];
 
 jest.mock('../supabase', () => {
@@ -22,7 +23,7 @@ jest.mock('../supabase', () => {
         ...query,
         insert: (rows: typeof mockInserted) => {
           mockInserted = rows;
-          return { abortSignal: async () => ({ error: null }) };
+          return { abortSignal: async () => ({ error: mockInsertError }) };
         },
       }),
     }),
@@ -30,9 +31,11 @@ jest.mock('../supabase', () => {
 });
 jest.mock('../keys', () => ({ readMasterKey: async () => new Uint8Array(32).fill(1) }));
 jest.mock('expo-secure-store', () => ({}));
+jest.mock('expo-crypto', () => ({ randomUUID: () => globalThis.crypto.randomUUID() }));
 
 beforeEach(() => {
   mockCalls = [];
+  mockInsertError = null;
 });
 
 const ella = deriveKeys(new Uint8Array(32).fill(2));
@@ -48,7 +51,12 @@ const row = (id: string, payload: string): Row => ({
 test('lo que se envía va cifrado y la otra persona lo puede leer', async () => {
   await sendCares('el', couple, '2026-12-14', ['masaje']);
   expect(mockInserted).toEqual([
-    { couple_id: 'vinculo', day: '2026-12-14', payload: expect.any(String) },
+    {
+      id: expect.any(String),
+      couple_id: 'vinculo',
+      day: '2026-12-14',
+      payload: expect.any(String),
+    },
   ]);
   expect(mockInserted[0]!.payload).not.toContain('masaje');
 
@@ -96,4 +104,31 @@ test('el orden es por envío y, a igual hora, por id', async () => {
     'created_at',
     'id',
   ]);
+});
+
+describe('un reintento no duplica cuidados', () => {
+  const ids = () => mockInserted.map((r) => r.id);
+
+  test('si se pierde la respuesta, el reintento manda los mismos id', async () => {
+    mockInsertError = { code: '08006' };
+    await expect(sendCares('el', couple, '2026-12-20', ['masaje', 'casa'])).rejects.toThrow();
+    const first = ids();
+    expect(new Set(first).size).toBe(2);
+
+    mockInsertError = null;
+    await sendCares('el', couple, '2026-12-20', ['masaje', 'casa']);
+    expect(ids()).toEqual(first);
+  });
+
+  test('si la base dice que ya existe, cuenta como enviado', async () => {
+    mockInsertError = { code: '23505' };
+    await expect(sendCares('el', couple, '2026-12-21', ['masaje'])).resolves.toBeUndefined();
+  });
+
+  test('tras enviar bien, otro envío igual es un cuidado nuevo', async () => {
+    await sendCares('el', couple, '2026-12-22', ['masaje']);
+    const first = ids();
+    await sendCares('el', couple, '2026-12-22', ['masaje']);
+    expect(ids()).not.toEqual(first);
+  });
 });

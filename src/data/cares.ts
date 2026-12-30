@@ -1,5 +1,6 @@
 /** Cuidados. La descripción se cifra con la llave de pareja: el servidor no sabe qué hizo. */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { randomUUID } from 'expo-crypto';
 import { useEffect } from 'react';
 
 import { openJson, pairKey, sealJson } from '@/crypto';
@@ -62,19 +63,37 @@ export async function fetchCares(
   });
 }
 
+/**
+ * El id de cada cuidado lo fija el teléfono y se conserva hasta que el envío salga bien: si la
+ * respuesta se pierde, el reintento manda el mismo id y la base lo reconoce en vez de duplicarlo.
+ */
+const attempts = new Map<string, string>();
+const attemptKey = (coupleId: string, day: string, kind: CareKind) => `${coupleId}:${day}:${kind}`;
+const DUPLICATE = '23505';
+
 export async function sendCares(userId: string, couple: Link, day: string, kinds: CareKind[]) {
   const key = await careKey(userId, couple);
+  const keys = kinds.map((kind) => attemptKey(couple.id, day, kind));
   const { error } = await getSupabase()
     .from('care_acts')
     .insert(
-      kinds.map((care) => ({
-        couple_id: couple.id,
-        day,
-        payload: sealJson(key, padded(care), context(couple.id)),
-      })),
+      kinds.map((care, i) => {
+        const attempt = keys[i] as string;
+        if (!attempts.has(attempt)) attempts.set(attempt, randomUUID());
+        return {
+          id: attempts.get(attempt),
+          couple_id: couple.id,
+          day,
+          payload: sealJson(key, padded(care), context(couple.id)),
+        };
+      }),
     )
     .abortSignal(timeout());
-  if (error) throw new Error('No pudimos enviarlo. Inténtalo de nuevo.');
+  // "Ya existe" quiere decir que el intento anterior sí llegó.
+  if (error && error.code !== DUPLICATE) {
+    throw new Error('No pudimos enviarlo. Inténtalo de nuevo.');
+  }
+  for (const attempt of keys) attempts.delete(attempt);
 }
 
 export function useCares(userId: string | null, couple: Link | undefined, filter: CareFilter) {
