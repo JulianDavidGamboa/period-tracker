@@ -58,3 +58,7 @@ Pruebas: `pnpm check` (Jest) y `supabase/tests/run.sh` (Docker).
   anterior. Avisos abiertos: la migración y la app nueva van juntas; con el ánimo compartido se
   envía el último registrado sin límite de antigüedad; sin pruebas del filtro y el orden en
   `cares.ts`.
+- L9 (2026-12-30): "Si" a cerrar la fase 6 sin T4 (el push pasa a la fase 7). Agregadas las pruebas
+  del filtro y el orden de `cares.ts`; `pnpm check` en verde (98 pruebas). Sigue abierto el
+  duplicado por reintento: arreglarlo exige que el cliente fije el `id` (cambio de permisos y
+  migración nueva), así que queda como decisión aparte.

@@ -6,13 +6,14 @@ import { fetchCares, sendCares } from '../cares';
 type Row = { id: string; status: string; rating: number | null; payload: string };
 let mockRows: Row[] = [];
 let mockInserted: { couple_id: string; day: string; payload: string }[] = [];
+let mockCalls: [string, ...unknown[]][] = [];
 
 jest.mock('../supabase', () => {
   const query = {
     select: () => query,
-    eq: () => query,
-    or: () => query,
-    order: () => query,
+    eq: (...args: unknown[]) => (mockCalls.push(['eq', ...args]), query),
+    or: (...args: unknown[]) => (mockCalls.push(['or', ...args]), query),
+    order: (...args: unknown[]) => (mockCalls.push(['order', ...args]), query),
     abortSignal: async () => ({ data: mockRows, error: null }),
   };
   return {
@@ -29,6 +30,10 @@ jest.mock('../supabase', () => {
 });
 jest.mock('../keys', () => ({ readMasterKey: async () => new Uint8Array(32).fill(1) }));
 jest.mock('expo-secure-store', () => ({}));
+
+beforeEach(() => {
+  mockCalls = [];
+});
 
 const ella = deriveKeys(new Uint8Array(32).fill(2));
 const couple = { id: 'vinculo', partnerKey: ella.publicKey };
@@ -65,4 +70,30 @@ test('uno ilegible no esconde los demás', async () => {
 test('el largo de lo cifrado no delata el cuidado', async () => {
   await sendCares('el', couple, '2026-12-14', Object.keys(careLabels) as CareKind[]);
   expect(new Set(mockInserted.map((r) => r.payload.length)).size).toBe(1);
+});
+
+test('los de un día incluyen los calificados ese día y los pendientes', async () => {
+  mockRows = [];
+  await fetchCares('el', couple, { day: '2026-12-14' });
+  expect(mockCalls).toContainEqual([
+    'or',
+    'day.eq.2026-12-14,rated_day.eq.2026-12-14,status.eq.pendiente',
+  ]);
+  expect(mockCalls).not.toContainEqual(['eq', 'status', 'pendiente']);
+});
+
+test('ella solo pide los pendientes', async () => {
+  mockRows = [];
+  await fetchCares('ella', couple, { pending: true });
+  expect(mockCalls).toContainEqual(['eq', 'status', 'pendiente']);
+  expect(mockCalls.some(([op]) => op === 'or')).toBe(false);
+});
+
+test('el orden es por envío y, a igual hora, por id', async () => {
+  mockRows = [];
+  await fetchCares('el', couple, { day: '2026-12-14' });
+  expect(mockCalls.filter(([op]) => op === 'order').map(([, col]) => col)).toEqual([
+    'created_at',
+    'id',
+  ]);
 });
