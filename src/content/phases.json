@@ -1,18 +1,74 @@
 {
   "menstrual": {
     "name": "Menstrual",
-    "mine": "Tu cuerpo se está renovando. Descansa, toma mucha agua y date calorcito en el vientre si hay cólicos."
+    "mine": "Tu cuerpo se está renovando. Descansa, toma mucha agua y date calorcito en el vientre si hay cólicos.",
+    "tips": [
+      {
+        "title": "Calorcito y mimos",
+        "text": "Ofrécele una bolsa de agua caliente o una mantita para los cólicos."
+      },
+      {
+        "title": "Comida con hierro",
+        "text": "Lentejas, espinaca o un poco de chocolate oscuro ayudan a recuperar energía."
+      },
+      {
+        "title": "Plan tranquilo",
+        "text": "Una peli en casa y su snack favorito valen más que una salida larga hoy."
+      }
+    ]
   },
   "folicular": {
     "name": "Folicular",
-    "mine": "Tu energía va subiendo. Buen momento para empezar algo nuevo o moverte un poco más."
+    "mine": "Tu energía va subiendo. Buen momento para empezar algo nuevo o moverte un poco más.",
+    "tips": [
+      {
+        "title": "Propón algo nuevo",
+        "text": "Su energía y creatividad suben: es buen momento para probar un plan distinto juntos."
+      },
+      {
+        "title": "Plan activo",
+        "text": "Una caminata, bailar o hacer ejercicio juntos puede encantarle estos días."
+      },
+      {
+        "title": "Escucha sus ideas",
+        "text": "Suele tener más ganas de planear. Apoya sus proyectos y metas."
+      }
+    ]
   },
   "ovulacion": {
     "name": "Ovulación",
-    "mine": "Te sientes con más energía y más sociable. Estás en tu ventana fértil, tenlo presente."
+    "mine": "Te sientes con más energía y más sociable. Estás en tu ventana fértil, tenlo presente.",
+    "tips": [
+      {
+        "title": "Cita especial",
+        "text": "Su ánimo y energía están en lo más alto: ideal para una salida o una cita bonita."
+      },
+      {
+        "title": "Plan social",
+        "text": "Puede disfrutar más de ver amigos o salir a un lugar nuevo."
+      },
+      {
+        "title": "Ventana fértil",
+        "text": "Son sus días más fértiles. Hablen y cuiden juntos la anticoncepción."
+      }
+    ]
   },
   "lutea": {
     "name": "Lútea",
-    "mine": "Puede que te sientas más sensible o con antojos. Sé amable contigo y baja el ritmo si lo necesitas."
+    "mine": "Puede que te sientas más sensible o con antojos. Sé amable contigo y baja el ritmo si lo necesitas.",
+    "tips": [
+      {
+        "title": "Paciencia y escucha",
+        "text": "Puede sentirse más sensible. Escúchala sin intentar resolverlo todo."
+      },
+      {
+        "title": "Antojos inteligentes",
+        "text": "Banano, nueces o chocolate oscuro aportan magnesio y ayudan con el ánimo."
+      },
+      {
+        "title": "Menos sal y cafeína",
+        "text": "Ayudan con la hinchazón. Acompáñala con una infusión en vez de café."
+      }
+    ]
   }
 }

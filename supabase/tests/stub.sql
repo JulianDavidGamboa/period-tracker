@@ -1,4 +1,6 @@
 -- Lo mínimo de Supabase para probar las políticas en un Postgres vacío.
+-- Supabase ya trae esta publicación para Realtime.
+create publication supabase_realtime;
 create role anon nologin;
 create role authenticated nologin;
 create schema auth;
