@@ -10,7 +10,7 @@ begin
   raise exception 'debía fallar: %', statement;
 exception
   when insufficient_privilege or unique_violation or not_null_violation
-    or serialization_failure then null;
+    or serialization_failure or check_violation then null;
 end $$;
 
 create procedure public.expect_rows(statement text, expected bigint)
@@ -195,6 +195,60 @@ set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
 call public.expect_rows($q$select 1 where public.redeem_pair_invite('LUNA-SAME') = 'invalid'$q$, 1);
 reset role;
 call public.expect_rows('select * from public.pair_attempts', 1);
+
+-- Cuidados: los crea él, los califica ella una sola vez.
+delete from public.pair_attempts;
+set role authenticated;
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+select public.create_pair_invite('LUNA-CARE');
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+call public.expect_rows($q$select 1 where public.redeem_pair_invite('LUNA-CARE') = 'ok'$q$, 1);
+insert into public.care_acts (couple_id, day, payload)
+  select id, '2026-12-14', 'v1.' || n from public.couples, generate_series(1, 3) n;
+call public.expect_error($q$insert into public.care_acts (couple_id, day, payload, status, rating)
+  select id, '2026-12-14', 'v1.x', 'aceptado', 5 from public.couples$q$);
+call public.expect_rows($q$update public.care_acts set status = 'aceptado', rating = 5, rated_day = '2026-12-15'$q$, 0);
+-- Un reintento con el mismo id no duplica: la llave primaria lo rechaza.
+insert into public.care_acts (id, couple_id, day, payload)
+  select '00000000-0000-0000-0000-0000000000c1', id, '2026-12-14', 'v1.id' from public.couples;
+call public.expect_error($q$insert into public.care_acts (id, couple_id, day, payload)
+  select '00000000-0000-0000-0000-0000000000c1', id, '2026-12-14', 'v1.id' from public.couples$q$);
+
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+call public.expect_error($q$insert into public.care_acts (couple_id, day, payload)
+  select id, '2026-12-14', 'v1.x' from public.couples$q$);
+call public.expect_error($q$update public.care_acts set payload = 'falso'$q$);
+call public.expect_error($q$update public.care_acts set status = 'aceptado', rated_day = '2026-12-15' where payload = 'v1.1'$q$);
+call public.expect_error(
+  $q$update public.care_acts set status = 'aceptado', rating = 6, rated_day = '2026-12-15' where payload = 'v1.1'$q$);
+-- Sin el día en que califica no hay calificación, y la hora la pone el servidor.
+call public.expect_error(
+  $q$update public.care_acts set status = 'aceptado', rating = 5 where payload = 'v1.1'$q$);
+call public.expect_error(
+  $q$update public.care_acts set rated_at = now() where payload = 'v1.1'$q$);
+call public.expect_rows(
+  $q$update public.care_acts set status = 'aceptado', rating = 5, rated_day = '2026-12-15' where payload = 'v1.1'$q$, 1);
+call public.expect_rows(
+  $q$update public.care_acts set status = 'aceptado', rating = 4, rated_day = '2026-12-15' where payload = 'v1.2'$q$, 1);
+call public.expect_rows(
+  $q$update public.care_acts set status = 'rechazado', rated_day = '2026-12-15' where payload = 'v1.3'$q$, 1);
+call public.expect_rows($q$update public.care_acts set rating = 1 where payload = 'v1.1'$q$, 0);
+
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+call public.expect_rows(
+  $q$select 1 from public.care_average
+      where day = '2026-12-15' and average = 4.5 and accepted = 2 and rated_at is not null$q$, 1);
+call public.expect_error('delete from public.care_acts');
+
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000c';
+call public.expect_rows('select * from public.care_acts', 0);
+call public.expect_rows('select * from public.care_average', 0);
+
+set role anon;
+set request.jwt.claim.sub = '';
+call public.expect_error('select * from public.care_acts');
+call public.expect_error('select * from public.care_average');
+reset role;
 
 set role anon;
 set request.jwt.claim.sub = '';

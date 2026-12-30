@@ -73,17 +73,17 @@ Supabase solo guarda bloques cifrados y los datos mínimos para operar: quién e
 quién, el estado de cada cuidado y su calificación. Cada tabla tiene reglas por fila (RLS) que
 limitan quién puede leerla o escribirla, como segunda barrera además del cifrado.
 
-| Tabla           | Qué guarda                                                                                                                             | Qué queda en claro                                                      | Quién la lee                                                    |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | --------------------------------------------------------------- |
-| `profiles`      | Rol (ella o pareja), llave pública y bloque cifrado con nombre, edad y preferencias                                                    | Rol y llave pública                                                     | El dueño; la pareja vinculada lee solo la llave pública         |
-| `user_keys`     | Llave privada envuelta con la frase de recuperación, sal y parámetros del derivador                                                    | Nada útil sin la frase                                                  | Solo el dueño                                                   |
-| `cycle_entries` | Un registro por día: flujo, síntomas, ánimo, energía, notas, peso, temperatura, relaciones y anticonceptivo, todo en un bloque cifrado | Identificador opaco por día (HMAC de la fecha) y fecha de actualización | Solo ella                                                       |
-| `couples`       | El vínculo entre ella y su pareja                                                                                                      | Los dos identificadores (al desvincular se borra la fila)               | Los dos miembros                                                |
-| `pair_invites`  | Códigos LUNA-XXXX pendientes                                                                                                           | Hash del código y vencimiento (se borra al usarse)                      | Nadie directamente; solo las funciones SQL de invitar y canjear |
-| `shared_status` | Lo que ella decidió compartir, cifrado para la llave de la pareja                                                                      | Fecha de actualización                                                  | Los dos miembros                                                |
-| `share_prefs`   | Qué eligió compartir ella, cifrado con su llave                                                                                        | Nada                                                                    | Solo ella                                                       |
-| `care_acts`     | Cada cuidado: descripción cifrada para los dos, estado y calificación                                                                  | Estado (pendiente, aceptado, rechazado) y calificación 1–5              | Los dos; la pareja crea, ella califica                          |
-| `push_tokens`   | Token de Expo Push de cada teléfono                                                                                                    | El token                                                                | Solo el dueño y las funciones del servidor                      |
+| Tabla           | Qué guarda                                                                                                                             | Qué queda en claro                                                                                      | Quién la lee                                                    |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| `profiles`      | Rol (ella o pareja), llave pública y bloque cifrado con nombre, edad y preferencias                                                    | Rol y llave pública                                                                                     | El dueño; la pareja vinculada lee solo la llave pública         |
+| `user_keys`     | Llave privada envuelta con la frase de recuperación, sal y parámetros del derivador                                                    | Nada útil sin la frase                                                                                  | Solo el dueño                                                   |
+| `cycle_entries` | Un registro por día: flujo, síntomas, ánimo, energía, notas, peso, temperatura, relaciones y anticonceptivo, todo en un bloque cifrado | Identificador opaco por día (HMAC de la fecha) y fecha de actualización                                 | Solo ella                                                       |
+| `couples`       | El vínculo entre ella y su pareja                                                                                                      | Los dos identificadores (al desvincular se borra la fila)                                               | Los dos miembros                                                |
+| `pair_invites`  | Códigos LUNA-XXXX pendientes                                                                                                           | Hash del código y vencimiento (se borra al usarse)                                                      | Nadie directamente; solo las funciones SQL de invitar y canjear |
+| `shared_status` | Lo que ella decidió compartir, cifrado para la llave de la pareja                                                                      | Fecha de actualización                                                                                  | Los dos miembros                                                |
+| `share_prefs`   | Qué eligió compartir ella, cifrado con su llave                                                                                        | Nada                                                                                                    | Solo ella                                                       |
+| `care_acts`     | Cada cuidado: descripción cifrada para los dos, estado y calificación                                                                  | Estado (pendiente, aceptado, rechazado), calificación 1–5, día de envío y día y hora de la calificación | Los dos; la pareja crea, ella califica                          |
+| `push_tokens`   | Token de Expo Push de cada teléfono                                                                                                    | El token                                                                                                | Solo el dueño y las funciones del servidor                      |
 
 - La fecha de cada registro no se guarda en claro: el identificador por día es un HMAC de la
   fecha con una llave que solo existe en su teléfono. Un año de registros pesa poco, así que la
@@ -177,9 +177,10 @@ sequenceDiagram
   recalcula la fase y publica el estado con la fase, su mascota y solo los campos que ella
   activó. Supabase Realtime avisa al teléfono de él para que lo actualice (y, por si se pierde
   un aviso, él vuelve a preguntar cada 10 segundos y al volver a la app).
-- **Cuidados:** al insertarse un cuidado, un webhook de la base de datos llama a una Edge
-  Function que envía el push a ella. Cuando ella califica, una vista de Postgres recalcula el
-  promedio y la mascota de él cambia de cara según los umbrales del diseño
+- **Cuidados:** ella se entera dentro de la app (Realtime, un banner y un globito en la pestaña).
+  Pendiente: al insertarse un cuidado, un webhook de la base de datos llamará a una Edge
+  Function que le enviará el push. Cuando ella califica, una vista de Postgres recalcula el
+  promedio del día en que calificó y la mascota de él cambia de cara según los umbrales del diseño
   ([docs/design.md](design.md#cuidados-de-la-pareja)).
 - **Recordatorios del periodo:** notificaciones locales que su teléfono programa a partir de la
   predicción; no pasan por ningún servidor.

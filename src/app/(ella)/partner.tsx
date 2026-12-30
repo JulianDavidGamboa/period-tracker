@@ -4,6 +4,8 @@ import { publishKey, useConfirmPartner, useCouple, useSession, useUnlink } from 
 import { useTheme } from '@/theme/useTheme';
 import { Button } from '@/ui/Button';
 import { Card } from '@/ui/Card';
+import { PendingCares } from '@/ui/cares/PendingCares';
+import { usePendingCares } from '@/ui/cares/usePendingCares';
 import { Loading } from '@/ui/Loading';
 import { confirmUnlink } from '@/ui/pairing/confirmUnlink';
 import { Digits } from '@/ui/pairing/Digits';
@@ -24,6 +26,7 @@ export default function Partner() {
     filters: { mutationKey: publishKey },
     select: (mutation) => mutation.state.error,
   });
+  const pending = usePendingCares();
   const linked = couple.data;
 
   return (
@@ -57,6 +60,8 @@ export default function Partner() {
       )}
       {linked?.confirmed && (
         <>
+          {pending.cares.length > 0 && <PendingCares cares={pending.cares} />}
+          <ErrorText error={pending.error} />
           <Card style={{ alignItems: 'center' }}>
             <Body style={{ color: colors.deep }}>Vinculada con tu pareja</Body>
           </Card>

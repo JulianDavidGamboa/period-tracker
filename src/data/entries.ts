@@ -2,7 +2,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { dateIndex, deriveKeys, openJson, sealJson } from '@/crypto';
-import { parseEntry, type DailyEntry } from '@/domain/entry';
+import { todayIso } from '@/domain/dates';
+import { parseEntry, stampMood, type DailyEntry } from '@/domain/entry';
 
 import { readMasterKey } from './keys';
 import { getSupabase } from './supabase';
@@ -64,18 +65,22 @@ export function useSaveEntry(userId: string | null) {
       if (!userId) throw new Error('Inicia sesión para guardar.');
       const { dataKey, indexKey } = await requireKeys(userId);
       const dayId = dateIndex(indexKey, entry.date);
+      const now = new Date();
+      const previous = queryClient.getQueryData<Entries>([...entriesKey, userId])?.[entry.date];
+      const stamped = stampMood(entry, previous, todayIso(now), now.toISOString());
       const { error } = await getSupabase()
         .from('cycle_entries')
         .upsert({
           user_id: userId,
           day_id: dayId,
-          payload: sealJson(dataKey, entry, context(userId, dayId)),
+          payload: sealJson(dataKey, stamped, context(userId, dayId)),
           updated_at: new Date().toISOString(),
         })
         .abortSignal(timeout());
       if (error) throw new Error('No pudimos guardar tu registro. Inténtalo de nuevo.');
+      return stamped;
     },
-    onSuccess: async (_data, entry) => {
+    onSuccess: async (entry) => {
       const queryKey = [...entriesKey, userId];
       await queryClient.cancelQueries({ queryKey });
       const current = queryClient.getQueryData<Entries>(queryKey);

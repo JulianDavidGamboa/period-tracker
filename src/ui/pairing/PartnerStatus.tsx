@@ -1,6 +1,8 @@
+import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
 import { phases } from '@/content/phases';
+import type { CareSummary } from '@/domain/care';
 import { moodLabels, symptomLabels } from '@/domain/entry';
 import { partnerView, type SharedStatus } from '@/domain/shared';
 import { useTheme } from '@/theme/useTheme';
@@ -9,7 +11,15 @@ import { Mascot } from '@/ui/mascot/Mascot';
 import { Body, Title } from '@/ui/text';
 
 /** Cómo está ella hoy y cómo acompañarla. */
-export function PartnerStatus({ status, today }: { status: SharedStatus; today: string }) {
+type Props = {
+  status: SharedStatus;
+  today: string;
+  /** La calificación manda mientras sea más reciente que su ánimo. */
+  cares: CareSummary;
+  children?: ReactNode;
+};
+
+export function PartnerStatus({ status, today, cares, children }: Props) {
   const { colors, fonts, fontSize, radius, spacing } = useTheme();
   const view = partnerView(status, today);
   const phase = status.phase ? phases[status.phase] : null;
@@ -21,8 +31,8 @@ export function PartnerStatus({ status, today }: { status: SharedStatus; today: 
       <Card style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
         <Mascot
           kind={status.mascot ?? 'gata'}
-          mood={view.mood ?? phase?.mood}
-          accessory={phase?.accessory}
+          mood={cares.mood ?? status.lastMood?.mood ?? view.mood ?? phase?.mood}
+          accessory={cares.accessory ?? phase?.accessory}
           size={96}
         />
         <View style={{ flex: 1 }}>
@@ -41,6 +51,8 @@ export function PartnerStatus({ status, today }: { status: SharedStatus; today: 
           {symptoms ? <Body style={bold}>Síntomas: {symptoms}</Body> : null}
         </View>
       </Card>
+
+      {children}
 
       {phase && (
         <>
